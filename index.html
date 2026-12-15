@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>포스트잇 의견판</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root {
+    --teal: #22a197; --teal-dark: #178a81; --teal-soft: #e3f4f2; --ink: #1d2a4d; --muted: #8a90a2; --line: #eef0f4; --bg: #f5f7f9; --yellow: #ffd866;
+    --pink-2: #e2508a; --red: #e5484d;
+    --p-y: #fff1a8; --p-p: #ffd6e3; --p-s: #cfe8ff; --p-g: #d6f5c9; --p-o: #ffe0bf;
+    --g1: #22a197; --g2: #e2508a; --g3: #ef7d12; --g4: #3b7ddd; --g5: #7246c7; --g6: #d9a400;
+    --ui: 'Pretendard', 'Malgun Gothic', sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--ui); }
+  button { font-family: inherit; border: none; cursor: pointer; }
+  .hide { display: none !important; }
+  .wrap { max-width: 520px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+
+  .top { background: var(--teal); color: #fff; padding: 18px 16px 14px; position: sticky; top: 0; z-index: 5; }
+  .top .cls { font-size: 12.5px; opacity: .88; }
+  .top .q { font-size: 18px; font-weight: 700; margin-top: 3px; line-height: 1.4; word-break: keep-all; }
+  .top .me { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 13.5px; }
+  .face { width: 24px; height: 24px; border-radius: 50%; background: var(--yellow); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; flex: none; }
+  .notme { margin-left: auto; font-size: 12px; background: rgba(255,255,255,.2); color: #fff; padding: 5px 10px; border-radius: 999px; }
+  .body { flex: 1; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .lbl { font-size: 13.5px; font-weight: 700; color: var(--muted); }
+
+  /* 메시지 */
+  .msg { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 24px; gap: 10px; }
+  .msg .em { font-size: 54px; }
+  .msg h2 { margin: 0; font-size: 21px; }
+  .msg p { margin: 0; color: var(--muted); line-height: 1.6; }
+
+  /* 입장 */
+  .nums { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+  .nums button { background: #fff; border-radius: 12px; padding: 11px 0; font-weight: 700; font-size: 16px; color: var(--ink); }
+  .nums button.on { background: var(--teal); color: #fff; }
+  .nums button.taken { color: #c3c8d2; }
+  .nums button.taken.on { color: #fff; }
+  .inp { width: 100%; background: #fff; border: 1.5px solid #dfe3ea; border-radius: 12px; padding: 12px; font-size: 16px; font-family: inherit; color: var(--ink); outline: none; }
+  .inp:focus { border-color: var(--teal); }
+  .hint { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .big { width: 100%; background: var(--teal); color: #fff; padding: 15px; border-radius: 999px; font-weight: 700; font-size: 17px; }
+  .big.yel { background: var(--yellow); color: var(--ink); }
+  .big:disabled { opacity: .5; }
+  .err { color: var(--red); font-size: 13.5px; font-weight: 600; min-height: 1em; }
+
+  /* 포스트잇 쓰기 */
+  .writer { background: var(--pc, var(--p-y)); border-radius: 6px 6px 18px 6px; padding: 4px; box-shadow: 0 3px 8px rgba(40,40,20,.12); }
+  .writer textarea { width: 100%; min-height: 104px; border: none; background: transparent; resize: none; padding: 10px; font-family: inherit; font-size: 16px; line-height: 1.5; color: var(--ink); outline: none; }
+  .writer .cnt { text-align: right; font-size: 11.5px; color: rgba(29,42,77,.45); padding: 0 8px 4px; }
+  .swatch { display: flex; gap: 10px; align-items: center; }
+  .swatch button { width: 30px; height: 30px; border-radius: 50%; background: var(--c); border: 2.5px solid transparent; padding: 0; }
+  .swatch button.on { border-color: var(--ink); }
+  .editing { font-size: 13px; color: var(--teal-dark); font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .editing button { background: var(--line); color: var(--muted); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 700; }
+
+  .note { background: var(--pc); border-radius: 4px 4px 14px 4px; padding: 10px 11px; box-shadow: 0 2px 6px rgba(40,40,20,.12); font-size: 14px; line-height: 1.45; position: relative; word-break: break-all; }
+  #board, #mineArea { display: flex; flex-direction: column; gap: 12px; }
+  #board:empty, #mineArea:empty { display: none; }
+  #mineArea .lbl { margin-top: 10px; }
+  #mineArea .hint { margin-top: -4px; }
+  .mynotes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mynotes .note { padding-right: 26px; min-height: 58px; }
+  .mynotes .note .x { position: absolute; right: 2px; top: 2px; width: 26px; height: 26px; background: transparent; color: rgba(29,42,77,.45); font-size: 14px; }
+  .mynotes .note .tag { display: block; margin-top: 5px; font-size: 11px; color: rgba(29,42,77,.5); font-weight: 600; }
+  .lock { background: #fff; border-radius: 14px; padding: 12px; font-size: 13.5px; color: var(--muted); line-height: 1.5; text-align: center; }
+  .more { background: #fff; color: var(--teal-dark); border-radius: 999px; padding: 11px; font-weight: 700; font-size: 14.5px; }
+
+  /* 묶음 */
+  .hleft { font-size: 13px; color: var(--muted); text-align: center; }
+  .hleft b { color: var(--pink-2); }
+  .gcard { background: #fff; border-radius: 16px; padding: 12px 13px; border-top: 5px solid var(--gc); }
+  .gcard .gt { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 6px; color: var(--gc); }
+  .gcard .gt .cnt { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 9px 0; }
+  .chips span { background: var(--pc); font-size: 13px; padding: 5px 8px; border-radius: 3px 3px 9px 3px; line-height: 1.35; }
+  .chips span i { font-style: normal; font-weight: 700; color: rgba(29,42,77,.55); margin-left: 4px; font-size: 11.5px; }
+  .acts { display: flex; gap: 8px; align-items: center; }
+  .heart { border-radius: 999px; padding: 8px 13px; font-size: 14px; font-weight: 700; background: var(--line); color: var(--muted); }
+  .heart.on { background: #fde3ec; color: var(--pink-2); }
+  .heart.static { cursor: default; }
+  .add { border-radius: 999px; padding: 8px 13px; font-size: 14px; font-weight: 700; background: var(--teal-soft); color: var(--teal-dark); }
+  .addbox { margin-top: 9px; display: flex; gap: 6px; }
+  .addbox .inp { flex: 1; padding: 10px; font-size: 15px; border-color: var(--teal); }
+  .addbox button { background: var(--teal); color: #fff; border-radius: 999px; padding: 0 14px; font-size: 14px; font-weight: 700; }
+  .adds { margin-top: 9px; display: flex; flex-direction: column; gap: 5px; }
+  .adds div { font-size: 13px; background: var(--teal-soft); border-radius: 10px; padding: 7px 10px; line-height: 1.4; }
+  .adds div.mine { background: #fff4c4; }
+  .loose { background: #fff; border-radius: 16px; padding: 12px 13px; }
+  /* 같은 생각 친구 */
+  .friend { background: linear-gradient(135deg, #fff4c4, #ffe0bf); border-radius: 16px; padding: 13px; font-size: 15px; line-height: 1.5; font-weight: 700; text-align: center; box-shadow: 0 4px 12px rgba(239,125,18,.18); }
+  .friend .em { font-size: 32px; display: block; }
+  .friend b { color: #ef7d12; font-size: 22px; }
+  .friend.pop { animation: fpop .7s ease; }
+  @keyframes fpop { 0% { transform: scale(.7); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  .note.stack { z-index: 1; font-weight: 600; }
+  .note.stack::before, .note.stack::after { content: ''; position: absolute; inset: 0; background: var(--pc); border-radius: inherit; z-index: -1; }
+  .note.stack::before { transform: rotate(-4deg) translate(-3px, 3px); filter: brightness(.96); }
+  .note.stack::after { transform: rotate(3deg) translate(3px, 4px); filter: brightness(.92); }
+  .mynotes .note .tag.fr { color: #c96a0e; }
+  .mynotes .note .tag.gp { color: var(--teal-dark); }
+  .chips span.cbig { font-weight: 700; font-size: calc(13px * var(--ck, 1)); padding: 6px 9px; }
+  .meter { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 10px; }
+  .meter i { display: block; height: 100%; background: linear-gradient(90deg, #ff9ac0, var(--pink-2)); border-radius: 99px; transition: width .5s; }
+  .burst { position: fixed; z-index: 40; pointer-events: none; animation: burst .9s ease-out forwards; font-size: 20px; }
+  @keyframes burst { 0% { transform: translate(0, 0) scale(.4); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(1.1); opacity: 0; } }
+  .heart.on { animation: hpop .35s ease; }
+  @keyframes hpop { 50% { transform: scale(1.18); } }
+  .win { text-align: center; padding: 16px 14px; }
+  .win .crown { font-size: 42px; display: block; margin: -4px 0 2px; animation: bob 1.6s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-5px) rotate(-6deg); } }
+  .win .gt { justify-content: center; font-size: 24px; }
+  .wait { background: #fff; border-radius: 16px; padding: 16px; text-align: center; color: var(--muted); font-size: 14px; line-height: 1.6; }
+  .wait .em { font-size: 34px; display: block; }
+
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 11px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 30; max-width: 90vw; text-align: center; }
+  #toast.show { opacity: 1; }
+  .modal { position: fixed; inset: 0; background: rgba(29,42,77,.45); display: flex; align-items: center; justify-content: center; z-index: 20; padding: 20px; }
+  .modal .box { background: #fff; border-radius: 20px; padding: 22px; max-width: 340px; width: 100%; text-align: center; }
+  .modal .box p { line-height: 1.6; margin: 0 0 16px; }
+  .modal .row { display: flex; gap: 8px; }
+  .modal .row button { flex: 1; padding: 12px; border-radius: 999px; font-weight: 700; font-size: 15px; }
+  .ghost { background: var(--line); color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top hide" id="top">
+    <div class="cls" id="topCls"></div>
+    <div class="q" id="topQ"></div>
+    <div class="me hide" id="topMe"><span class="face" id="myFace">🙂</span><span id="myName"></span><button class="notme" onclick="askNotMe()">내가 아니에요</button></div>
+  </div>
+
+  <!-- 메시지 -->
+  <div class="msg" id="msg"><div class="em">⏳</div><h2>불러오는 중…</h2><p></p></div>
+
+  <!-- 입장 -->
+  <div class="body hide" id="enter">
+    <div class="lbl">내 번호를 골라요</div>
+    <div class="nums" id="nums"></div>
+    <div class="lbl" style="margin-top:6px">별명</div>
+    <input class="inp" id="nick" maxlength="8" placeholder="별명 (8글자까지)" autocomplete="off">
+    <div class="hint">회색 번호는 이미 들어온 친구예요. 다시 들어올 때는 처음 쓴 별명을 써요.</div>
+    <div class="err" id="enterErr"></div>
+    <div style="flex:1"></div>
+    <button class="big" id="enterBtn" onclick="doJoin()">들어가기</button>
+  </div>
+
+  <!-- 방 안 -->
+  <div class="body hide" id="main">
+    <div id="writeArea">
+      <div class="editing hide" id="editing">✎ 고치는 중 <button onclick="cancelEdit()">그만두기</button></div>
+      <div class="writer" id="writer"><textarea id="text" maxlength="80" placeholder="여기에 의견 하나를 써요" oninput="countText()"></textarea><div class="cnt"><span id="textCnt">0</span>/80</div></div>
+      <div class="swatch" id="swatch" style="margin:12px 0"><span class="lbl" style="margin-right:2px">색</span></div>
+      <button class="big yel" id="sendBtn" onclick="sendNote()">붙이기</button>
+    </div>
+    <button class="more hide" id="moreBtn" onclick="openWriter()">+ 포스트잇 더 붙이기</button>
+    <div id="friendBox"></div>
+    <div id="board"></div>
+    <div id="mineArea"></div>
+  </div>
+</div>
+
+<div class="modal hide" id="notMe"><div class="box">
+  <p><b id="notMeName"></b>이(가) 아니에요?<br>처음 화면으로 돌아가서 내 번호를 다시 골라요.</p>
+  <div class="row"><button class="ghost" onclick="closeNotMe()">아니요</button><button class="big" style="padding:12px" onclick="notMe()">맞아요, 다시 고를래요</button></div>
+</div></div>
+<div id="toast"></div>
+
+<script id="engine">
+  /* 선생님 시트의 엔진(Apps Script)과 이야기하기. 주소: ?s=엔진 배포번호 (&room=방코드) */
+  window.Engine = {
+    read: function (search) {
+      const q = new URLSearchParams(search || '');
+      const s = String(q.get('s') || '').trim();
+      return { s: /^[\w-]{20,}$/.test(s) ? s : '', room: String(q.get('room') || '').trim().toUpperCase() };
+    },
+    call: function (s, fn, args) {
+      return fetch('https:' + '/' + '/script.google.com/macros/s/' + s + '/exec', {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ fn: fn, args: args || [] }),
+      }).then(function (res) { return res.text(); }, function () { throw new Error('OFFLINE'); })
+        .then(function (text) {
+          let j;
+          try { j = JSON.parse(text); } catch (e) { throw new Error('NOT_PUBLIC'); }
+          if (!j || !j.ok) throw new Error(String(j && j.err || '알 수 없는 오류'));
+          return j.data;
+        });
+    },
+    msg: function (err) {
+      const m = err && err.message ? err.message : String(err);
+      if (m === 'OFFLINE') return '인터넷 연결을 확인해 주세요.';
+      if (m === 'NOT_PUBLIC') return '의견판에 연결할 수 없어요. 주소를 다시 확인해 주세요.';
+      return m;
+    },
+  };
+</script>
+<script>
+  const FACES = ['😊', '🙂', '😄', '😃', '😆', '🥰', '😎', '🤗', '😺', '🐻'];
+  const COLORS = ['y', 'p', 's', 'g', 'o'];
+  const STAGE_NAMES = ['', '모으기', '묶기', '생각 보태기', '정리'];
+  const POLL_MS = 5000;
+  let ROOM = '', room = null, me = null, pickNum = 0, color = 'y', editId = '';
+  let state = null, timer = null, busy = false, openAdd = '', writerOpen = false;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function show(id) { ['msg', 'enter', 'main'].forEach(function (x) { $(x).classList.toggle('hide', x !== id); }); }
+  function message(em, title, text) { $('msg').innerHTML = '<div class="em">' + em + '</div><h2>' + esc(title) + '</h2><p>' + esc(text || '') + '</p>'; show('msg'); }
+  function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('show'); }, 2600); }
+  function faceOf(n) { return FACES[n % FACES.length]; }
+  function meKey() { return 'pib.me.' + DEP.slice(-12) + '.' + ROOM; }
+  function loadMe() { try { return JSON.parse(localStorage.getItem(meKey()) || 'null'); } catch (e) { return null; } }
+  function saveMe(m) { try { localStorage.setItem(meKey(), JSON.stringify(m)); } catch (e) {} }
+  function forgetMe() { try { localStorage.removeItem(meKey()); } catch (e) {} }
+
+  /* ---------- 서버 부르기 ---------- */
+  const PAGE = Engine.read(location.search);
+  const DEP = PAGE.s;   /* 선생님 시트 엔진 번호 (주소의 ?s=) */
+  function call(fn, args, ok, fail) {
+    Engine.call(DEP, fn, args).then(ok, function (err) {
+      const msg = Engine.msg(err);
+      if (msg.indexOf('ROOM_CLOSED') >= 0) { closedScreen(); return; }
+      if (msg.indexOf('NOT_JOINED') >= 0) { forgetMe(); me = null; stopPoll(); startEnter(); toast('다시 들어와 주세요.'); return; }
+      if (fail) fail(msg); else toast(msg);
+    });
+  }
+
+  function closedScreen() { stopPoll(); forgetMe(); $('top').classList.add('hide'); message('😴', '방이 닫혔어요', '선생님이 새 방을 열면 QR코드를 다시 찍어 주세요.'); }
+
+  /* ---------- 시작 ---------- */
+  setTimeout(function () {
+    ROOM = PAGE.room;
+    if (!ROOM || !DEP) { message('📷', 'QR코드를 찍어 주세요', '선생님이 띄운 QR코드로 들어와야 해요.'); return; }
+    call('getRoom', [ROOM], function (r) {
+      if (r.status === 'none') { forgetMe(); message('🔍', '방을 찾을 수 없어요', 'QR코드를 다시 찍어 보세요.'); return; }
+      if (r.status === 'closed') { closedScreen(); return; }
+      room = r;
+      $('top').classList.remove('hide');
+      $('topQ').textContent = r.question;
+      setCls(1);
+      const saved = loadMe();
+      if (saved) { call('join', [ROOM, saved.num, saved.nick], function (m) { enterRoom(m); }, function () { forgetMe(); startEnter(); }); }
+      else startEnter();
+    }, function (msg) { message('😢', '연결이 안 돼요', msg); });
+  }, 0);
+
+  function setCls(stage) { $('topCls').textContent = (room.label ? room.label + ' · ' : '') + (me ? '①②③④'.charAt(stage - 1) + ' ' + STAGE_NAMES[stage] : '의견판'); }
+
+  function startEnter() {
+    $('topMe').classList.add('hide');
+    setCls(1);
+    const taken = {};
+    (room.taken || []).forEach(function (n) { taken[n] = 1; });
+    let h = '';
+    for (let i = 1; i <= room.count; i++) h += '<button class="' + (taken[i] ? 'taken' : '') + (i === pickNum ? ' on' : '') + '" onclick="pick(' + i + ')">' + i + '</button>';
+    $('nums').innerHTML = h;
+    show('enter');
+  }
+  function pick(n) { pickNum = n; document.querySelectorAll('#nums button').forEach(function (b, i) { b.classList.toggle('on', i + 1 === n); }); $('enterErr').textContent = ''; }
+
+  function doJoin() {
+    const nick = $('nick').value.trim();
+    if (!pickNum) { $('enterErr').textContent = '번호를 골라 주세요.'; return; }
+    if (!nick) { $('enterErr').textContent = '별명을 써 주세요.'; return; }
+    $('enterBtn').disabled = true;
+    call('join', [ROOM, pickNum, nick], function (m) { $('enterBtn').disabled = false; enterRoom(m); },
+      function (msg) { $('enterBtn').disabled = false; $('enterErr').textContent = msg; });
+  }
+
+  function enterRoom(m) {
+    me = m; saveMe(m);
+    $('myFace').textContent = faceOf(m.num);
+    $('myName').textContent = m.num + '번 ' + m.nick;
+    $('topMe').classList.remove('hide');
+    show('main');
+    startPoll();
+  }
+
+  function askNotMe() { $('notMeName').textContent = me.num + '번 ' + me.nick; $('notMe').classList.remove('hide'); }
+  function closeNotMe() { $('notMe').classList.add('hide'); }
+  function notMe() {
+    closeNotMe();
+    const old = me; me = null; forgetMe(); stopPoll(); state = null;
+    call('leave', [ROOM, old.num, old.nick], function () {
+      call('getRoom', [ROOM], function (r) { if (r.status === 'open') { room = r; pickNum = 0; $('nick').value = ''; startEnter(); } else closedScreen(); });
+    });
+  }
+
+  /* ---------- 몇 초마다 새로 ---------- */
+  function startPoll() { stopPoll(); load(); timer = setInterval(function () { if (!document.hidden) load(); }, POLL_MS); }
+  function stopPoll() { if (timer) clearInterval(timer); timer = null; }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && me) load(); });
+  function load() {
+    if (!me || busy) return;
+    call('sState', [ROOM, me.num, me.nick], function (s) { state = s; render(); }, function () {});
+  }
+
+  /* ---------- 그리기 ---------- */
+  function swatch() {
+    let h = '<span class="lbl" style="margin-right:2px">색</span>';
+    COLORS.forEach(function (c) { h += '<button class="' + (c === color ? 'on' : '') + '" style="--c:var(--p-' + c + ')" onclick="setColor(\'' + c + '\')"></button>'; });
+    $('swatch').innerHTML = h;
+    $('writer').style.setProperty('--pc', 'var(--p-' + color + ')');
+  }
+  function setColor(c) { color = c; swatch(); }
+  function countText() { $('textCnt').textContent = $('text').value.length; }
+
+  function render() {
+    const s = state;
+    if (!s) return;
+    $('topQ').textContent = s.question;
+    setCls(s.stage);
+    const canWrite = s.stage === 1 || s.accept;
+    const showWriter = canWrite && (s.stage === 1 || writerOpen || editId);
+    $('writeArea').classList.toggle('hide', !showWriter);
+    $('moreBtn').classList.toggle('hide', !canWrite || showWriter);
+    swatch();
+
+    /* 묶음 (선생님이 공개했을 때) */
+    let b = '';
+    if (s.published) {
+      if (s.stage === 3) {
+        const left = s.heartMax > 0 ? Math.max(0, s.heartMax - s.heartsUsed) : -1;
+        b += '<div class="hleft">' + (left >= 0 ? '💗 공감 <b>' + left + '개</b> 남았어요 (' + s.heartMax + '개까지)' : '💗 마음에 드는 묶음에 공감을 눌러요') + '</div>';
+      } else if (s.stage === 2) {
+        b += '<div class="lock">👀 선생님이 친구들 의견을 묶고 있어요</div>';
+      }
+      const maxH = Math.max(1, Math.max.apply(null, s.groups.map(function (g) { return g.hearts; }).concat([0])));
+      if (s.stage === 4) {
+        /* 칠판에서 발표된 순위까지만 (아래 순위부터 뒤집음) */
+        const N = s.groups.length, open = Math.min(s.reveal, N);
+        if (open < N) b += '<div class="wait"><span class="em">🥁</span>선생님이 결과를 발표하고 있어요!<br>' + (open ? '' : '칠판을 봐요 👀') + '</div>';
+        s.groups.forEach(function (g, i) { if (i + 1 > N - open) b += groupCard(g, 4, i, maxH); });
+      } else s.groups.forEach(function (g, i) { b += groupCard(g, s.stage, i, maxH); });
+      if (s.loose.length && (s.stage !== 4 || s.reveal >= s.groups.length)) {
+        b += '<div class="loose"><div class="lbl">아직 묶지 않은 의견</div><div class="chips">' + s.loose.map(chip).join('') + '</div></div>';
+      }
+    } else if (s.stage >= 2) {
+      b += '<div class="lock">🔒 선생님이 의견을 묶고 있어요. 공개하면 여기에 보여요.</div>';
+    }
+    if (!(document.activeElement && document.activeElement.classList.contains('addInp'))) {
+      const old = $('addInp'), draft = old ? old.value : '';
+      $('board').innerHTML = b;
+      if (draft && $('addInp')) $('addInp').value = draft;
+    }
+
+    /* 내 포스트잇 */
+    let m = '';
+    if (s.mine.length || s.stage === 1) {
+      m += '<div class="lbl">내가 붙인 포스트잇 ' + s.mine.length + '장</div><div class="mynotes">';
+      s.mine.forEach(function (n) {
+        m += '<div class="note' + (n.friends ? ' stack' : '') + '" style="--pc:var(--p-' + esc(n.color) + ')"' + (s.stage === 1 ? ' onclick="startEdit(\'' + n.id + '\')"' : '') + '>' + esc(n.text) +
+          (s.stage === 1 ? '<button class="x" onclick="event.stopPropagation();removeNote(\'' + n.id + '\')">✕</button>' : '') +
+          (n.friends ? '<span class="tag fr">🤝 같은 생각 +' + n.friends + '</span>' : '') +
+          (n.group ? '<span class="tag gp">📁 ' + esc(n.group) + ' 묶음</span>' : '') + '</div>';
+      });
+      m += '</div>';
+      if (s.stage === 1 && s.mine.length) m += '<div class="hint">내 포스트잇을 누르면 고칠 수 있어요.</div>';
+      if (s.stage === 1) m += '<div class="lock">🔒 친구들 의견은 선생님이 공개하면 보여요</div>';
+    }
+    $('mineArea').innerHTML = m;
+    friendBox(s);
+  }
+
+  /* 내 포스트잇이 친구 의견과 합쳐지면: 나와 같은 생각을 한 친구 N명 (누구인지는 안 알려 줌) */
+  function friendBox(s) {
+    const most = Math.max.apply(null, s.mine.map(function (n) { return n.friends || 0; }).concat([0]));
+    const key = 'pib.fr.' + ROOM + '.' + me.num;
+    let before = 0; try { before = Number(localStorage.getItem(key) || 0); } catch (e) {}
+    if (!most || s.stage === 4) { $('friendBox').innerHTML = ''; return; }
+    const pop = most > before;
+    if (pop) { try { localStorage.setItem(key, String(most)); } catch (e) {} }
+    $('friendBox').innerHTML = '<div class="friend' + (pop ? ' pop' : '') + '"><span class="em">🤝</span>나와 같은 생각을 한 친구가<br><b>' + most + '명</b> 있어요!</div>';
+  }
+
+  function chip(n) { return '<span class="' + (n.plus ? 'cbig' : '') + '" style="--pc:var(--p-' + esc(n.color) + ');--ck:' + (1 + 0.12 * Math.min(n.plus || 0, 4)) + '">' + esc(n.text) + (n.plus ? '<i>+' + n.plus + '</i>' : '') + '</span>'; }
+
+  function groupCard(g, stage, i, maxH) {
+    const medal = ['🥇 ', '🥈 ', '🥉 '][i] || '';
+    let h = '<div class="gcard' + (stage === 4 && i === 0 ? ' win' : '') + '" style="--gc:var(--g' + g.color + ')">' + (stage === 4 && i === 0 ? '<span class="crown">👑</span>' : '') +
+      '<div class="gt">' + (stage === 4 ? medal + (i + 1) + '위 · ' : '') + esc(g.name) +
+      (stage === 4 && i === 0 ? '' : '<span class="cnt">포스트잇 ' + (g.size || g.notes.length) + '장</span>') + '</div><div class="chips">' + g.notes.slice().sort(function (a, b) { return (b.plus || 0) - (a.plus || 0); }).map(chip).join('') + '</div>';
+    if (stage === 3) {
+      h += '<div class="acts"><button class="heart' + (g.myHeart ? ' on' : '') + '" onclick="heart(\'' + g.id + '\')">' + (g.myHeart ? '💗 공감함' : '🤍 공감') + '</button>' +
+        '<button class="add" onclick="toggleAdd(\'' + g.id + '\')">💬 덧붙이기</button></div>';
+      h += '<div class="meter"><i style="width:' + Math.round(g.hearts / maxH * 100) + '%"></i></div>';
+      if (openAdd === g.id) h += '<div class="addbox"><input class="inp addInp" id="addInp" maxlength="100" placeholder="덧붙일 말"><button onclick="sendAdd(\'' + g.id + '\')">보내기</button></div>';
+    } else if (stage === 4) {
+      h += '<div class="acts"><span class="heart static on">💗 ' + g.hearts + '</span></div>';
+    }
+    if (g.adds.length) h += '<div class="adds">' + g.adds.map(function (a) { return '<div class="' + (a.mine ? 'mine' : '') + '">💬 ' + esc(a.text) + '</div>'; }).join('') + '</div>';
+    return h + '</div>';
+  }
+
+  /* ---------- 쓰기·고치기·지우기 ---------- */
+  function openWriter() { writerOpen = true; render(); $('text').focus(); }
+  function startEdit(id) {
+    const n = state.mine.filter(function (x) { return x.id === id; })[0];
+    if (!n) return;
+    editId = id; color = n.color; $('text').value = n.text; countText();
+    $('editing').classList.remove('hide'); $('sendBtn').textContent = '고치기';
+    render(); $('text').focus(); window.scrollTo(0, 0);
+  }
+  function cancelEdit() { editId = ''; $('text').value = ''; countText(); $('editing').classList.add('hide'); $('sendBtn').textContent = '붙이기'; render(); }
+
+  function sendNote() {
+    const t = $('text').value.trim();
+    if (!t) { toast('의견을 써 주세요.'); return; }
+    busy = true; $('sendBtn').disabled = true;
+    call('addNote', [ROOM, me.num, me.nick, t, color, editId], function () {
+      busy = false; $('sendBtn').disabled = false;
+      toast(editId ? '고쳤어요' : '붙였어요! 📝');
+      $('text').value = ''; countText();
+      if (editId) cancelEdit();
+      if (state && state.stage !== 1) writerOpen = false;
+      load();
+    }, function (msg) { busy = false; $('sendBtn').disabled = false; toast(msg); });
+  }
+
+  function removeNote(id) {
+    if (!confirm('이 포스트잇을 뗄까요?')) return;
+    state.mine = state.mine.filter(function (x) { return x.id !== id; }); render();
+    call('delNote', [ROOM, me.num, me.nick, id], function () { load(); }, function (msg) { toast(msg); load(); });
+  }
+
+  /* ---------- 공감·덧붙이기 ---------- */
+  function heart(id) {
+    const g = state.groups.filter(function (x) { return x.id === id; })[0];
+    if (!g) return;
+    if (!g.myHeart && state.heartMax > 0 && state.heartsUsed >= state.heartMax) { toast('공감은 ' + state.heartMax + '개까지예요. 다른 것을 빼고 눌러요.'); return; }
+    g.myHeart = !g.myHeart; g.hearts += g.myHeart ? 1 : -1; state.heartsUsed += g.myHeart ? 1 : -1;
+    const btn = event && event.target ? event.target.closest('button') : null, r = btn ? btn.getBoundingClientRect() : null;
+    render();
+    if (g.myHeart && r) burst(r.left + r.width / 2, r.top + r.height / 2);
+    busy = true;
+    call('toggleHeart', [ROOM, me.num, me.nick, id], function () { busy = false; load(); }, function (msg) { busy = false; toast(msg); load(); });
+  }
+  /* 공감 누르면 하트가 터짐 */
+  function burst(x, y) {
+    const icons = ['💗', '💖', '✨', '💗', '💕'];
+    for (let i = 0; i < 10; i++) {
+      const b = document.createElement('span'), a = Math.PI * 2 * i / 10;
+      b.className = 'burst'; b.textContent = icons[i % icons.length];
+      b.style.left = (x - 10) + 'px'; b.style.top = (y - 12) + 'px';
+      b.style.setProperty('--dx', Math.cos(a) * (50 + Math.random() * 25) + 'px'); b.style.setProperty('--dy', Math.sin(a) * (50 + Math.random() * 25) + 'px');
+      document.body.appendChild(b);
+      setTimeout(function () { b.remove(); }, 1000);
+    }
+  }
+  function toggleAdd(id) { openAdd = openAdd === id ? '' : id; if (document.activeElement) document.activeElement.blur(); render(); const el = $('addInp'); if (el) el.focus(); }
+  function sendAdd(id) {
+    const el = $('addInp'); const t = el ? el.value.trim() : '';
+    if (!t) { toast('덧붙일 말을 써 주세요.'); return; }
+    el.blur(); openAdd = ''; busy = true;
+    call('addAdd', [ROOM, me.num, me.nick, id, t], function () { busy = false; toast('덧붙였어요 💬'); load(); }, function (msg) { busy = false; toast(msg); load(); });
+  }
+</script>
+</body>
+</html>

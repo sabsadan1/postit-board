@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>포스트잇 의견판 - 선생님</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root {
+    --teal: #22a197; --teal-dark: #178a81; --teal-soft: #e3f4f2; --ink: #1d2a4d; --muted: #8a90a2; --line: #eef0f4; --bg: #f5f7f9; --yellow: #ffd866;
+    --pink-2: #e2508a; --red: #e5484d;
+    --p-y: #fff1a8; --p-p: #ffd6e3; --p-s: #cfe8ff; --p-g: #d6f5c9; --p-o: #ffe0bf;
+    --g1: #22a197; --g1s: #e3f4f2; --g2: #e2508a; --g2s: #fde3ec; --g3: #ef7d12; --g3s: #fdeedd;
+    --g4: #3b7ddd; --g4s: #e4eefc; --g5: #7246c7; --g5s: #ede6fb; --g6: #d9a400; --g6s: #fff5cf;
+    --ui: 'Pretendard', 'Malgun Gothic', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--ui); }
+  button { font-family: inherit; border: none; cursor: pointer; }
+  .hide { display: none !important; }
+  .muted { color: var(--muted); }
+  .btn { background: var(--teal); color: #fff; padding: 11px 18px; border-radius: 999px; font-weight: 700; font-size: 15px; }
+  .btn.ghost { background: var(--line); color: var(--ink); }
+  .btn.yel { background: var(--yellow); color: var(--ink); }
+  .btn.red { background: #fde8e8; color: var(--red); }
+  .btn:disabled { opacity: .5; }
+  .inp { width: 100%; background: #fff; border: 1.5px solid #dfe3ea; border-radius: 12px; padding: 11px 12px; font-size: 15px; font-family: inherit; color: var(--ink); outline: none; }
+  .inp:focus { border-color: var(--teal); }
+  .err { color: var(--red); font-size: 14px; font-weight: 600; min-height: 1.2em; }
+
+  /* 로그인 */
+  #login { min-height: 100%; display: flex; align-items: center; justify-content: center; background: var(--teal); padding: 20px; }
+  #login .box { background: #fff; border-radius: 22px; padding: 30px; width: 380px; max-width: 100%; display: flex; flex-direction: column; gap: 12px; text-align: center; }
+  #login h1 { margin: 0; font-size: 24px; }
+  #login p { margin: 0; color: var(--muted); line-height: 1.6; font-size: 14px; }
+
+  /* 방 목록 */
+  #home { min-height: 100%; }
+  .hbar { background: var(--teal); color: #fff; padding: 18px 28px; display: flex; align-items: center; gap: 12px; }
+  .hbar h1 { margin: 0; font-size: 22px; }
+  .hbar .sp { flex: 1; }
+  .hbar button { background: rgba(255,255,255,.18); color: #fff; padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 13.5px; }
+  .hwrap { max-width: 1000px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: 360px 1fr; gap: 22px; align-items: start; }
+  .card { background: #fff; border-radius: 18px; padding: 20px; }
+  .card h2 { margin: 0 0 14px; font-size: 18px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+  .rooms { display: flex; flex-direction: column; gap: 10px; }
+  .room { border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .room:hover { border-color: var(--teal); }
+  .room .q { font-weight: 700; font-size: 15.5px; }
+  .room .sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+  .room .st { margin-left: auto; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--teal-soft); color: var(--teal-dark); white-space: nowrap; }
+  .room .st.closed { background: var(--line); color: var(--muted); }
+  .room .del { background: none; color: var(--muted); font-size: 13px; padding: 4px 6px; }
+  .empty { color: var(--muted); font-size: 14px; padding: 8px 0; }
+
+  /* 칠판 */
+  #boardView { height: 100%; background: var(--teal); padding: 10px 12px 10px; display: flex; flex-direction: column; }
+  .btop { display: flex; align-items: center; gap: 14px; color: #fff; padding: 2px 6px 10px; }
+  .btop .back { background: rgba(255,255,255,.18); color: #fff; width: 38px; height: 38px; border-radius: 50%; font-size: 18px; flex: none; }
+  .btop .cls { font-size: 13px; opacity: .88; }
+  .btop .q { font-size: clamp(18px, 2.1vw, 28px); font-weight: 700; line-height: 1.3; }
+  .steps { display: flex; gap: 6px; margin-left: auto; flex: none; }
+  .steps button { padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; background: rgba(255,255,255,.16); color: rgba(255,255,255,.8); }
+  .steps button.on { background: #fff; color: var(--teal-dark); }
+  .steps button.done { background: rgba(255,255,255,.3); color: #fff; }
+  #canvas { flex: 1; background: #fbfbf7; border-radius: 14px; position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
+    background-image: radial-gradient(#e3e6dc 1px, transparent 1px); background-size: 22px 22px; }
+  .bbar { display: flex; gap: 8px; align-items: center; padding: 10px 4px 0; flex-wrap: wrap; }
+  .pill { background: rgba(255,255,255,.18); color: #fff; padding: 9px 15px; border-radius: 999px; font-weight: 700; font-size: 14px; }
+  .pill.on { background: #fff; color: var(--teal-dark); }
+  .pill.w { background: #fff; color: var(--teal-dark); }
+  .pill.yel { background: var(--yellow); color: var(--ink); }
+  .bbar .sp { flex: 1; }
+
+  /* 포스트잇 */
+  .note { position: absolute; width: var(--nw); background: var(--pc); border-radius: 4px 4px 14px 4px; padding: 10px 11px 9px; box-shadow: 0 3px 8px rgba(40,40,20,.14);
+    font-size: var(--nf); line-height: 1.42; cursor: grab; word-break: break-all; transform: rotate(var(--rot, 0deg)); }
+  .note .by { display: block; margin-top: 6px; font-size: 11.5px; color: rgba(29,42,77,.55); font-weight: 600; }
+  .note .plus { position: absolute; right: -8px; top: -10px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 8px; white-space: nowrap; z-index: 2; }
+  /* 같은 생각이 모일수록 커짐: 뒤에 종이가 겹겹이 */
+  .note.big { font-weight: 600; box-shadow: 0 6px 16px rgba(40,40,20,.2); }
+  .note.stack { z-index: 1; }
+  .note.stack::before, .note.stack::after { content: ''; position: absolute; inset: 0; background: var(--pc); border-radius: inherit; z-index: -1; }
+  .note.stack::before { transform: rotate(-4deg) translate(-4px, 3px); filter: brightness(.96); }
+  .note.stack::after { transform: rotate(3deg) translate(4px, 4px); filter: brightness(.92); }
+  .note.fresh { animation: pop .5s ease; }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: rotate(var(--rot, 0deg)); opacity: 1; } }
+  .note.sel { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .note.drop { outline: 3px dashed var(--teal-dark); outline-offset: 3px; }
+  .dragGhost { position: fixed !important; z-index: 50; pointer-events: none; box-shadow: 0 14px 28px rgba(0,0,0,.25) !important; transform: rotate(4deg) scale(1.05) !important; }
+
+  /* 묶음 */
+  .grp { position: absolute; width: calc(var(--gw) * var(--gk, 1)); border-radius: 18px; background: var(--gs); border: 2px solid var(--gc); padding: 0 10px 10px; }
+  .grp.drop { box-shadow: 0 0 0 4px rgba(34,161,151,.35); border-style: dashed; }
+  .grp .gh { display: flex; align-items: center; gap: 8px; padding: 9px 2px 8px; cursor: grab; }
+  .grp .gname { font-weight: 700; font-size: calc((var(--nf) + 2px) * var(--gk, 1)); color: var(--gc); }
+  .grp .n { background: var(--gc); color: #fff; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .grp .hearts { margin-left: auto; font-weight: 700; color: var(--pink-2); font-size: calc(var(--nf) * var(--gk, 1)); }
+  .grp .meter { height: 8px; border-radius: 99px; background: rgba(255,255,255,.8); overflow: hidden; margin-top: 9px; }
+  .grp .meter i { display: block; height: 100%; background: linear-gradient(90deg, #ff9ac0, var(--pink-2)); border-radius: 99px; transition: width .6s; }
+  .floatHeart { position: absolute; z-index: 9; pointer-events: none; animation: floatUp 1.7s ease-out forwards; }
+  @keyframes floatUp { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 15% { opacity: 1; transform: translate(0, -10px) scale(1.1); } 100% { transform: translate(var(--dx), -110px) scale(.9); opacity: 0; } }
+  #fx { position: fixed; inset: 0; pointer-events: none; z-index: 45; overflow: hidden; }
+  #cheer { position: fixed; left: 50%; top: 92px; transform: translateX(-50%) scale(.8); background: var(--ink); color: #fff; padding: 12px 24px; border-radius: 999px; font-weight: 800; font-size: 20px; z-index: 40; opacity: 0; transition: all .3s; pointer-events: none; box-shadow: 0 8px 22px rgba(0,0,0,.25); }
+  #cheer.show { opacity: 1; transform: translateX(-50%) scale(1); }
+  .grp .gnotes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-height: 40px; }
+  .grp .gnotes .note { position: relative; width: auto; --rot: 0deg; font-size: calc((var(--nf) - 1px) * var(--k, 1)); }
+  .grp .gnotes .note.wide { grid-column: 1 / -1; }
+  .grp .gempty { grid-column: 1 / -1; text-align: center; font-size: 13px; color: var(--muted); padding: 10px; border: 1.5px dashed rgba(29,42,77,.15); border-radius: 10px; }
+  .grp .adds { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
+  .grp .adds div { font-size: calc(var(--nf) - 2px); background: #fff; border-radius: 10px; padding: 6px 9px; line-height: 1.4; cursor: pointer; }
+
+  .hintTip { position: fixed; z-index: 60; background: var(--ink); color: #fff; font-size: 14px; padding: 7px 12px; border-radius: 10px; font-weight: 600; pointer-events: none; }
+  .banner { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 9px 16px; border-radius: 999px; font-weight: 700; font-size: 14px; z-index: 8; display: flex; gap: 10px; align-items: center; }
+  .banner button { background: rgba(255,255,255,.2); color: #fff; border-radius: 999px; padding: 4px 10px; font-weight: 700; font-size: 12.5px; }
+  .qrmini { position: absolute; right: 14px; bottom: 14px; background: #fff; border-radius: 14px; padding: 8px 12px 8px 8px; display: flex; align-items: center; gap: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.12); font-size: 12.5px; color: var(--muted); z-index: 6; cursor: pointer; line-height: 1.35; }
+  .qrmini b { display: block; color: var(--ink); font-size: 18px; letter-spacing: 2px; }
+  .count { position: absolute; left: 14px; bottom: 14px; background: #fff; border-radius: 999px; padding: 7px 14px; font-weight: 700; font-size: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.06); z-index: 6; }
+  .count b { color: var(--teal-dark); }
+  .emptyBoard { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--muted); font-size: 18px; text-align: center; }
+
+  /* 정리 */
+  .result { position: absolute; inset: 0; overflow: auto; padding: 56px 20px 20px; display: flex; flex-wrap: wrap; align-items: flex-end; align-content: center; justify-content: center; gap: 18px; background: #fbfbf7; }
+  .rcol { width: calc(230px * var(--k, 1)); position: relative; font-size: calc(13.5px * var(--k, 1)); }
+  .rcol.first { box-shadow: 0 10px 30px rgba(226,80,138,.25); }
+  .rcol .crown { position: absolute; top: calc(-46px * var(--k, 1)); left: 50%; transform: translateX(-50%); font-size: calc(40px * var(--k, 1)); animation: bob 1.6s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateX(-50%) translateY(-6px) rotate(-6deg); } }
+  .rcol.flip { animation: flipIn .7s ease; }
+  @keyframes flipIn { from { transform: rotateY(90deg) scale(.9); opacity: .3; } to { transform: none; opacity: 1; } }
+  .rback { width: calc(230px * var(--k, 1)); height: calc(170px * var(--k, 1)); background: var(--teal); border-radius: 18px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer;
+    box-shadow: inset 0 0 0 6px rgba(255,255,255,.25), 0 6px 16px rgba(0,0,0,.1); font-size: calc(40px * var(--k, 1)); font-weight: 800; }
+  .rback span { font-size: 14px; font-weight: 600; opacity: .85; }
+  .rback:hover { filter: brightness(1.06); }
+  .confetti { position: absolute; top: -20px; width: 10px; height: 15px; border-radius: 2px; z-index: 30; pointer-events: none; animation: fall var(--t) linear forwards; }
+  @keyframes fall { to { transform: translate(var(--dx), 900px) rotate(var(--r)); } }
+  .rcol { background: #fff; border-radius: 16px; border-top: 6px solid var(--gc); padding: 13px; display: flex; flex-direction: column; gap: 8px; }
+  .rcol .rank { font-size: 1em; font-weight: 800; color: var(--gc); }
+  .rcol .rt { font-size: 1.55em; font-weight: 800; line-height: 1.25; }
+  .rcol .hearts { font-size: 1.15em; font-weight: 800; color: var(--pink-2); }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chips span { background: var(--pc); font-size: calc(13px * var(--k, 1) * var(--ck, 1)); padding: 5px 8px; border-radius: 3px 3px 9px 3px; line-height: 1.35; }
+  .chips span.cbig { font-weight: 700; padding: 7px 10px; }
+  .chips span i { font-style: normal; font-weight: 700; color: rgba(29,42,77,.55); margin-left: 4px; font-size: 11.5px; }
+  .rcol .radds { border-top: 1px dashed #e3e6ec; padding-top: 8px; display: flex; flex-direction: column; gap: 5px; }
+  .rcol .radds div { font-size: 13.5px; background: var(--teal-soft); border-radius: 10px; padding: 6px 9px; line-height: 1.4; }
+
+  /* 메뉴·창 */
+  .menu { position: fixed; z-index: 70; background: #fff; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.2); padding: 6px; min-width: 190px; }
+  .menu .mt { font-size: 12.5px; color: var(--muted); padding: 6px 10px 4px; max-width: 240px; }
+  .menu button { display: block; width: 100%; text-align: left; background: none; padding: 10px 12px; border-radius: 10px; font-size: 15px; font-weight: 600; color: var(--ink); }
+  .menu button:hover { background: var(--bg); }
+  .menu button.red { color: var(--red); }
+  .menu .dots { display: flex; gap: 8px; padding: 8px 12px; }
+  .menu .dots i { width: 24px; height: 24px; border-radius: 50%; background: var(--c); cursor: pointer; border: 2px solid transparent; }
+  .menu .dots i.on { border-color: var(--ink); }
+  .modal { position: fixed; inset: 0; background: rgba(29,42,77,.45); display: flex; align-items: center; justify-content: center; z-index: 80; padding: 20px; }
+  .modal .box { background: #fff; border-radius: 20px; padding: 22px; width: 420px; max-width: 100%; max-height: 90vh; overflow: auto; }
+  .modal .box h3 { margin: 0 0 12px; }
+  .modal .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+  .hidList { display: flex; flex-direction: column; gap: 8px; }
+  .hidList div { display: flex; gap: 10px; align-items: center; background: var(--bg); border-radius: 12px; padding: 9px 12px; }
+  .hidList div span { flex: 1; }
+  #qrBig { position: fixed; inset: 0; background: var(--teal); color: #fff; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; text-align: center; padding: 3vh; }
+  #qrBig .q { font-size: 5vh; font-weight: 700; max-width: 90vw; }
+  #qrBig .qrbox { background: #fff; padding: 2vh; border-radius: 20px; line-height: 0; }
+  #qrBig .code { font-size: 4vh; letter-spacing: 6px; font-weight: 700; }
+  #qrBig .close { position: absolute; top: 20px; right: 24px; }
+  #toast { position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 11px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 99; }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- 로그인 -->
+<div id="login" class="hide"><div class="box">
+  <div style="font-size:46px">📝</div>
+  <h1>포스트잇 의견판</h1>
+  <p id="loginMsg">선생님 비밀번호를 넣어 주세요.</p>
+  <input class="inp" type="password" id="pw" placeholder="비밀번호" onkeydown="if(event.key==='Enter')doLogin()">
+  <input class="inp hide" type="password" id="pw2" placeholder="한 번 더" onkeydown="if(event.key==='Enter')doLogin()">
+  <div class="err" id="loginErr"></div>
+  <button class="btn" id="loginBtn" onclick="doLogin()">들어가기</button>
+</div></div>
+
+<!-- 방 목록 -->
+<div id="home" class="hide">
+  <div class="hbar"><span style="font-size:26px">📝</span><h1>포스트잇 의견판</h1><span class="sp"></span><button onclick="logout()">나가기</button></div>
+  <div class="hwrap">
+    <div class="card">
+      <h2>새 방 열기</h2>
+      <div class="field"><label>반 이름 (예: 5학년 2반)</label><input class="inp" id="newLabel" list="labels" maxlength="20" placeholder="5학년 2반"><datalist id="labels"></datalist></div>
+      <div class="field"><label>질문</label><input class="inp" id="newQ" maxlength="60" placeholder="우리 반 규칙으로 무엇이 좋을까?"></div>
+      <div class="field"><label>번호 수 (학생 수)</label><input class="inp" id="newCount" type="number" min="1" max="40" value="25" style="width:110px"></div>
+      <div class="err" id="newErr"></div>
+      <button class="btn" style="width:100%" id="newBtn" onclick="openRoom()">방 열고 칠판 보기</button>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:18px"><h2>열려 있는 방</h2><div class="rooms" id="openRooms"></div></div>
+      <div class="card"><h2>지난 방</h2><div class="rooms" id="pastRooms"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 칠판 -->
+<div id="boardView" class="hide">
+  <div class="btop">
+    <button class="back" onclick="goHome()" title="방 목록">←</button>
+    <div style="min-width:0"><div class="cls" id="bCls"></div><div class="q" id="bQ"></div></div>
+    <div class="steps" id="steps"></div>
+  </div>
+  <div id="canvas"></div>
+  <div class="bbar" id="bbar"></div>
+</div>
+
+<div id="qrBig" class="hide" onclick="hideBigQr()">
+  <button class="btn ghost close">닫기 ✕</button>
+  <div class="q" id="qrQ"></div>
+  <div class="qrbox" id="qrBox"></div>
+  <div class="code" id="qrCode"></div>
+  <div style="opacity:.85">휴대폰 카메라로 찍어서 들어와요</div>
+</div>
+<div id="toast"></div>
+<div id="cheer"></div>
+<div id="fx"></div>
+
+<script id="engine">
+  /* 선생님 시트의 엔진(Apps Script)과 이야기하기. 주소: ?s=엔진 배포번호 (&room=방코드) */
+  window.Engine = {
+    read: function (search) {
+      const q = new URLSearchParams(search || '');
+      const s = String(q.get('s') || '').trim();
+      return { s: /^[\w-]{20,}$/.test(s) ? s : '', room: String(q.get('room') || '').trim().toUpperCase() };
+    },
+    call: function (s, fn, args) {
+      return fetch('https:' + '/' + '/script.google.com/macros/s/' + s + '/exec', {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ fn: fn, args: args || [] }),
+      }).then(function (res) { return res.text(); }, function () { throw new Error('OFFLINE'); })
+        .then(function (text) {
+          let j;
+          try { j = JSON.parse(text); } catch (e) { throw new Error('NOT_PUBLIC'); }
+          if (!j || !j.ok) throw new Error(String(j && j.err || '알 수 없는 오류'));
+          return j.data;
+        });
+    },
+    msg: function (err) {
+      const m = err && err.message ? err.message : String(err);
+      if (m === 'OFFLINE') return '인터넷 연결을 확인해 주세요.';
+      if (m === 'NOT_PUBLIC') return '의견판에 연결할 수 없어요. 주소를 다시 확인해 주세요.';
+      return m;
+    },
+  };
+</script>
+<script>
+/* =========================================================
+ * QR코드 만들기 (외부 사이트 없이 이 화면에서 직접 그림)
+ * QR 표준(ISO/IEC 18004) 바이트 모드, 오류 복원 M 단계 - 조사 게시판과 같은 코드
+ * ========================================================= */
+function qrEncode(text) {
+  const ECC = [-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28];
+  const BLK = [-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49];
+  const data = Array.from(new TextEncoder().encode(text));
+  function rawModules(v) { let r = (16 * v + 128) * v + 64; if (v >= 2) { const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; } return r; }
+  function dataCodewords(v) { return Math.floor(rawModules(v) / 8) - ECC[v] * BLK[v]; }
+  let ver, ccBits;
+  for (ver = 1; ver <= 40; ver++) { ccBits = ver <= 9 ? 8 : 16; if (4 + ccBits + data.length * 8 <= dataCodewords(ver) * 8) break; }
+  if (ver > 40) throw new Error('QR코드에 넣기에 주소가 너무 길어요.');
+  const bits = [];
+  const push = function (val, len) { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+  push(4, 4); push(data.length, ccBits); data.forEach(function (b) { push(b, 8); });
+  const cap = dataCodewords(ver) * 8;
+  push(0, Math.min(4, cap - bits.length));
+  push(0, (8 - bits.length % 8) % 8);
+  for (let pad = 0xEC; bits.length < cap; pad ^= 0xEC ^ 0x11) push(pad, 8);
+  const cw = [];
+  for (let i = 0; i < bits.length; i += 8) { let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; cw.push(b); }
+  function mul(x, y) { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; }
+  function divisor(deg) { const r = new Array(deg).fill(0); r[deg - 1] = 1; let root = 1; for (let i = 0; i < deg; i++) { for (let j = 0; j < r.length; j++) { r[j] = mul(r[j], root); if (j + 1 < r.length) r[j] ^= r[j + 1]; } root = mul(root, 2); } return r; }
+  function remainder(d, div) { const r = div.map(function () { return 0; }); d.forEach(function (b) { const f = b ^ r.shift(); r.push(0); div.forEach(function (c, i) { r[i] ^= mul(c, f); }); }); return r; }
+  const nb = BLK[ver], el = ECC[ver], raw = Math.floor(rawModules(ver) / 8), nShort = nb - raw % nb, shortLen = Math.floor(raw / nb);
+  const div = divisor(el), blocks = [];
+  for (let i = 0, k = 0; i < nb; i++) {
+    const dat = cw.slice(k, k + shortLen - el + (i < nShort ? 0 : 1)); k += dat.length;
+    const ecc = remainder(dat, div); if (i < nShort) dat.push(0); blocks.push(dat.concat(ecc));
+  }
+  const all = [];
+  for (let i = 0; i < blocks[0].length; i++) blocks.forEach(function (b, j) { if (i !== shortLen - el || j >= nShort) all.push(b[i]); });
+  const size = ver * 4 + 17, m = [], fn = [];
+  for (let y = 0; y < size; y++) { m.push(new Array(size).fill(false)); fn.push(new Array(size).fill(false)); }
+  const set = function (x, y, d) { m[y][x] = d; fn[y][x] = true; };
+  for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  const finder = function (cx, cy) { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const d = Math.max(Math.abs(dx), Math.abs(dy)), x = cx + dx, y = cy + dy; if (x >= 0 && x < size && y >= 0 && y < size) set(x, y, d !== 2 && d !== 4); } };
+  finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+  if (ver > 1) {
+    const n = Math.floor(ver / 7) + 2, step = ver === 32 ? 26 : Math.ceil((ver * 4 + 4) / (n * 2 - 2)) * 2, pos = [6];
+    for (let p = size - 7; pos.length < n; p -= step) pos.splice(1, 0, p);
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      if ((i === 0 && j === 0) || (i === 0 && j === n - 1) || (i === n - 1 && j === 0)) continue;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(pos[i] + dx, pos[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }
+  }
+  const drawFormat = function (mask) {
+    const d = (0 << 3) | mask; let r = d;
+    for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+    const b = ((d << 10) | r) ^ 0x5412, g = function (i) { return ((b >>> i) & 1) === 1; };
+    for (let i = 0; i <= 5; i++) set(8, i, g(i));
+    set(8, 7, g(6)); set(8, 8, g(7)); set(7, 8, g(8));
+    for (let i = 9; i < 15; i++) set(14 - i, 8, g(i));
+    for (let i = 0; i < 8; i++) set(size - 1 - i, 8, g(i));
+    for (let i = 8; i < 15; i++) set(8, size - 15 + i, g(i));
+    set(8, size - 8, true);
+  };
+  drawFormat(0);
+  if (ver >= 7) {
+    let r = ver; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
+    const b = (ver << 12) | r;
+    for (let i = 0; i < 18; i++) { const bit = ((b >>> i) & 1) === 1, a = size - 11 + i % 3, c = Math.floor(i / 3); set(a, c, bit); set(c, a, bit); }
+  }
+  let bi = 0;
+  for (let right = size - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (let v = 0; v < size; v++) for (let j = 0; j < 2; j++) {
+      const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - v : v;
+      if (!fn[y][x] && bi < all.length * 8) { m[y][x] = ((all[bi >>> 3] >>> (7 - (bi & 7))) & 1) === 1; bi++; }
+    }
+  }
+  const masks = [
+    function (x, y) { return (x + y) % 2 === 0; }, function (x, y) { return y % 2 === 0; },
+    function (x) { return x % 3 === 0; }, function (x, y) { return (x + y) % 3 === 0; },
+    function (x, y) { return (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0; }, function (x, y) { return x * y % 2 + x * y % 3 === 0; },
+    function (x, y) { return (x * y % 2 + x * y % 3) % 2 === 0; }, function (x, y) { return ((x + y) % 2 + x * y % 3) % 2 === 0; },
+  ];
+  const apply = function (k) { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!fn[y][x] && masks[k](x, y)) m[y][x] = !m[y][x]; };
+  const penalty = function () {
+    let p = 0, dark = 0;
+    for (let y = 0; y < size; y++) { let run = 1; for (let x = 1; x < size; x++) { if (m[y][x] === m[y][x - 1]) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1; } }
+    for (let x = 0; x < size; x++) { let run = 1; for (let y = 1; y < size; y++) { if (m[y][x] === m[y - 1][x]) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1; } }
+    for (let y = 0; y < size - 1; y++) for (let x = 0; x < size - 1; x++) { const c = m[y][x]; if (c === m[y][x + 1] && c === m[y + 1][x] && c === m[y + 1][x + 1]) p += 3; }
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (m[y][x]) dark++;
+    return p + Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10;
+  };
+  let best = 0, bestP = Infinity;
+  for (let k = 0; k < 8; k++) { apply(k); drawFormat(k); const p = penalty(); if (p < bestP) { bestP = p; best = k; } apply(k); }
+  apply(best); drawFormat(best);
+  return { size: size, dark: function (x, y) { return m[y][x]; } };
+}
+function qrSvg(text, px) {
+  const q = qrEncode(text), n = q.size + 8;
+  let d = '';
+  for (let y = 0; y < q.size; y++) for (let x = 0; x < q.size; x++) if (q.dark(x, y)) d += 'M' + (x + 4) + ' ' + (y + 4) + 'h1v1h-1z';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + n + ' ' + n + '" width="' + px + '" height="' + px + '" shape-rendering="crispEdges">' +
+    '<rect width="' + n + '" height="' + n + '" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+}
+
+/* =========================================================
+ * 공통
+ * ========================================================= */
+const STAGE_NAMES = ['', '모으기', '묶기', '생각 보태기', '정리'];
+const POLL_MS = 3000;
+let TOKEN = '', BASE = '';
+let home = null, data = null, CODE = '';
+let timer = null, pending = 0, localVer = 0, drag = null, merge = null, knownIds = {}, firstLoad = true;
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('show'); }, 2600); }
+function view(id) { ['login', 'home', 'boardView'].forEach(function (x) { $(x).classList.toggle('hide', x !== id); }); }
+function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+function recall(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+
+const DEP = Engine.read(location.search).s;   /* 내 시트 엔진 번호 (주소의 ?s=) */
+const TOK_KEY = 'pib.tok.' + DEP.slice(-12), ROOM_KEY = 'pib.room.' + DEP.slice(-12);
+function call(fn, args, ok, fail) {
+  Engine.call(DEP, fn, args).then(ok, function (err) {
+    const msg = Engine.msg(err);
+    if (msg.indexOf('AUTH') >= 0) { stopPoll(); TOKEN = ''; store(TOK_KEY, null); showLogin(); return; }
+    if (fail) fail(msg); else toast(msg);
+  });
+}
+/** 칠판을 바꾸는 부르기: 끝날 때까지 몇 초마다 새로 받기를 쉬어서 화면이 되돌아가지 않게 */
+function change(fn, args, done) {
+  pending++; localVer++;
+  call(fn, [TOKEN].concat(args), function (r) { pending--; if (done) done(r); }, function (msg) { pending--; toast(msg); load(); });
+}
+
+/* =========================================================
+ * 로그인
+ * ========================================================= */
+let setupMode = false;
+function showLogin() {
+  view('login');
+  call('tStart', [], function (r) {
+    setupMode = !r.hasPassword;
+    $('pw2').classList.toggle('hide', !setupMode);
+    $('loginMsg').innerHTML = setupMode ? '처음이에요! 선생님 비밀번호를 정해 주세요.<br>(4글자 이상, 학생에게 알려 주지 마세요)' : '선생님 비밀번호를 넣어 주세요.';
+    $('loginBtn').textContent = setupMode ? '비밀번호 정하고 들어가기' : '들어가기';
+    $('pw').focus();
+  });
+}
+function doLogin() {
+  const pw = $('pw').value;
+  if (setupMode && pw !== $('pw2').value) { $('loginErr').textContent = '두 비밀번호가 달라요.'; return; }
+  $('loginBtn').disabled = true; $('loginErr').textContent = '';
+  call(setupMode ? 'tSetupPassword' : 'tLogin', [pw], function (r) {
+    $('loginBtn').disabled = false; $('pw').value = ''; $('pw2').value = '';
+    TOKEN = r.token; BASE = r.url || ''; store(TOK_KEY, TOKEN);
+    goHome();
+  }, function (msg) { $('loginBtn').disabled = false; $('loginErr').textContent = msg; });
+}
+function logout() { TOKEN = ''; store(TOK_KEY, null); store(ROOM_KEY, null); showLogin(); }
+
+/* =========================================================
+ * 방 목록
+ * ========================================================= */
+function goHome() {
+  stopPoll(); CODE = ''; data = null; store(ROOM_KEY, null); closeMenu();
+  view('home');
+  call('tHome', [TOKEN], function (h) {
+    home = h; BASE = h.url || BASE;
+    $('labels').innerHTML = h.labels.map(function (l) { return '<option value="' + esc(l) + '">'; }).join('');
+    if (!$('newLabel').value && h.labels[0]) $('newLabel').value = h.labels[0];
+    $('openRooms').innerHTML = h.open.length ? h.open.map(roomRow).join('') : '<div class="empty">열린 방이 없어요. 왼쪽에서 새 방을 열어요.</div>';
+    $('pastRooms').innerHTML = h.past.length ? h.past.map(roomRow).join('') : '<div class="empty">아직 없어요.</div>';
+  });
+}
+function roomRow(r) {
+  const closed = r.state !== '열림';
+  return '<div class="room" onclick="enterRoom(\'' + r.code + '\')"><div style="min-width:0"><div class="q">' + esc(r.question) + '</div>' +
+    '<div class="sub">' + esc(r.label || '') + ' · ' + esc(r.opened.slice(0, 16)) + ' · 포스트잇 ' + r.notes + '장</div></div>' +
+    '<span class="st' + (closed ? ' closed' : '') + '">' + (closed ? '닫힘' : STAGE_NAMES[r.stage]) + '</span>' +
+    (closed ? '<button class="del" onclick="event.stopPropagation();delRoom(\'' + r.code + '\')">지우기</button>' : '') + '</div>';
+}
+function openRoom() {
+  const q = $('newQ').value.trim();
+  if (!q) { $('newErr').textContent = '질문을 써 주세요.'; return; }
+  $('newBtn').disabled = true; $('newErr').textContent = '';
+  call('tOpenRoom', [TOKEN, $('newLabel').value.trim(), q, $('newCount').value], function (code) {
+    $('newBtn').disabled = false; $('newQ').value = '';
+    enterRoom(code, true);
+  }, function (msg) { $('newBtn').disabled = false; $('newErr').textContent = msg; });
+}
+function delRoom(code) {
+  const r = home.past.filter(function (x) { return x.code === code; })[0];
+  if (!confirm('"' + (r ? r.question : code) + '" 방과 그 안의 포스트잇·묶음·덧붙임을 모두 지울까요?\n되돌릴 수 없어요.')) return;
+  call('tDeleteRoom', [TOKEN, code], function () { toast('지웠어요'); goHome(); });
+}
+
+/* =========================================================
+ * 칠판
+ * ========================================================= */
+function enterRoom(code, showQr) {
+  CODE = code; data = null; knownIds = {}; firstLoad = true; merge = null;
+  store(ROOM_KEY, code);
+  view('boardView');
+  $('canvas').innerHTML = '<div class="emptyBoard">불러오는 중…</div>';
+  load(function () { if (showQr) showBigQr(); });
+  stopPoll();
+  timer = setInterval(function () { if (!document.hidden) load(); }, POLL_MS);
+}
+function stopPoll() { if (timer) clearInterval(timer); timer = null; }
+function load(after) {
+  if (!CODE) return;
+  const ver = localVer, code = CODE;
+  call('tRoom', [TOKEN, code], function (d) {
+    if (code !== CODE) return;
+    if (pending || drag || ver !== localVer) return;   /* 그사이 선생님이 바꾼 것이 있으면 이번 것은 버림 */
+    BASE = d.url || BASE;
+    data = d; render();
+    if (after) after();
+  }, function (msg) { if (code === CODE && !data) $('canvas').innerHTML = '<div class="emptyBoard">' + esc(msg) + '<button class="btn" onclick="goHome()">방 목록으로</button></div>'; });
+}
+function studentUrl() { return location.href.split('#')[0].split('?')[0].replace(/teacher\.html$/, '') + '?s=' + DEP + '&room=' + CODE; }
+
+/* 크기: 칠판 크기에 맞춰 포스트잇·묶음 크기를 정함 */
+function sizes() {
+  const c = $('canvas'), W = c.clientWidth, H = c.clientHeight;
+  const nw = Math.max(120, Math.min(200, W * 0.125));
+  return { W: W, H: H, nw: nw, gw: Math.max(250, Math.min(380, W * 0.25)), nf: Math.max(13, Math.min(18, nw / 9.5)) };
+}
+function rot(id) { let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 997; return ((h % 5) - 2) * 0.8; }
+
+function visibleNotes() { return data.notes.filter(function (n) { return !n.hidden && !n.merged; }); }
+function plusOf() { const p = {}; data.notes.forEach(function (n) { if (n.merged && !n.hidden) p[n.merged] = (p[n.merged] || 0) + 1; }); return p; }
+
+function render() {
+  if (!data) return;
+  const room = data.room, st = room.stage;
+  $('bCls').textContent = (room.label ? room.label + ' · ' : '') + '의견판' + (room.state !== '열림' ? ' · 닫힌 방' : '');
+  $('bQ').textContent = room.question;
+  let s = '';
+  for (let i = 1; i <= 4; i++) s += '<button class="' + (i === st ? 'on' : i < st ? 'done' : '') + '" onclick="setStage(' + i + ')">' + '①②③④'.charAt(i - 1) + ' ' + STAGE_NAMES[i] + (i < st ? ' ✓' : '') + '</button>';
+  $('steps').innerHTML = s;
+  renderBar();
+  if (st === 4) renderResult(); else renderCanvas();
+}
+
+/* 같은 생각이 한 장 모일 때마다 한 단계씩 커짐 (최대 4단계) */
+function growK(plus) { return 1 + 0.14 * Math.min(plus || 0, 4); }
+function noteHtml(n, plus, inGroup) {
+  const isNew = !firstLoad && !knownIds[n.id];
+  knownIds[n.id] = 1;
+  const k = growK(plus);
+  const size = inGroup ? '--k:' + k + ';' : (plus ? 'width:calc(var(--nw) * ' + k + ');font-size:calc(var(--nf) * ' + k + ');' : '');
+  return '<div class="note' + (isNew ? ' fresh' : '') + (plus ? ' stack' : '') + (plus >= 2 ? ' big' : '') + (inGroup && plus >= 2 ? ' wide' : '') +
+    (merge && merge.from === n.id ? ' sel' : '') + '" data-id="' + n.id + '" style="--pc:var(--p-' + esc(n.color) + ');' + size +
+    (inGroup ? '' : '--rot:' + rot(n.id) + 'deg;') + '">' + esc(n.text) +
+    (data.room.names ? '<span class="by">' + n.num + ' ' + esc(n.nick) + '</span>' : '') +
+    (plus ? '<span class="plus">' + (plus >= 2 ? '같은 생각 +' : '+') + plus + '</span>' : '') + '</div>';
+}
+
+function renderCanvas() {
+  const sz = sizes(), room = data.room, st = room.stage;
+  const c = $('canvas');
+  c.style.setProperty('--nw', sz.nw + 'px'); c.style.setProperty('--gw', sz.gw + 'px'); c.style.setProperty('--nf', sz.nf + 'px');
+  const notes = visibleNotes(), plus = plusOf();
+  const gids = {};
+  data.groups.forEach(function (g) { gids[g.id] = 1; });
+  let h = '';
+
+  /* 묶음: 생각 보태기부터는 공감이 많을수록 조금씩 커지고 게이지가 참 */
+  const maxH = Math.max(1, Math.max.apply(null, data.groups.map(function (g) { return g.hearts.length; }).concat([0])));
+  data.groups.forEach(function (g, i) {
+    const inside = notes.filter(function (n) { return n.group === g.id; })
+      .sort(function (a, b) { return (plus[b.id] || 0) - (plus[a.id] || 0); });
+    const gk = st >= 3 ? 1 + Math.min(g.hearts.length, 20) * 0.012 : 1;
+    const x = g.x != null ? g.x : 0.02 + (i % 3) * 0.27, y = g.y != null ? g.y : 0.03 + Math.floor(i / 3) * 0.4;
+    const adds = st >= 3 ? data.adds.filter(function (a) { return a.group === g.id && !a.hidden; }) : [];
+    const count = inside.reduce(function (s, n) { return s + 1 + (plus[n.id] || 0); }, 0);
+    h += '<div class="grp" data-gid="' + g.id + '" style="--gk:' + gk + ';--gc:var(--g' + g.color + ');--gs:var(--g' + g.color + 's);left:' + (x * sz.W) + 'px;top:' + (y * sz.H) + 'px">' +
+      '<div class="gh" data-gh="' + g.id + '"><span class="gname">' + esc(g.name) + '</span><span class="n">' + count + '</span>' +
+      (st >= 3 ? '<span class="hearts">💗 ' + g.hearts.length + '</span>' : '') + '</div>' +
+      '<div class="gnotes">' + (inside.length ? inside.map(function (n) { return noteHtml(n, plus[n.id], true); }).join('') : '<div class="gempty">포스트잇을 여기로 끌어 놓아요</div>') + '</div>' +
+      (st >= 3 ? '<div class="meter"><i style="width:' + Math.round(g.hearts.length / maxH * 100) + '%"></i></div>' : '') +
+      (adds.length ? '<div class="adds">' + adds.map(function (a) { return '<div data-add="' + a.id + '">💬 ' + esc(a.text) + (room.names ? ' <span class="muted" style="font-size:11px">' + a.num + ' ' + esc(a.nick) + '</span>' : '') + '</div>'; }).join('') + '</div>' : '') +
+      '</div>';
+  });
+
+  /* 묶지 않은 포스트잇: 자리가 없으면 붙은 차례대로 칸에. 칸 번호는 모든 포스트잇 차례라서
+     다른 포스트잇이 묶음으로 빠져도 남은 것들이 자리를 옮기지 않는다 */
+  const colW = (sz.nw + 18) / sz.W, rowH = Math.max(0.15, (sz.nf * 5.6) / sz.H);
+  const cols = Math.max(1, Math.floor((0.84 - 0.015) / colW));
+  const slot = {};
+  data.notes.filter(function (n) { return !n.hidden; }).forEach(function (n, i) { slot[n.id] = i; });
+  notes.filter(function (n) { return !gids[n.group]; }).forEach(function (n) {
+    let x = n.x, y = n.y;
+    if (x == null || y == null) { const k = slot[n.id]; x = 0.015 + (k % cols) * colW; y = Math.min(0.85, 0.03 + Math.floor(k / cols) * rowH); }
+    h += noteHtml(n, plus[n.id], false).replace('style="', 'style="left:' + (x * sz.W) + 'px;top:' + (y * sz.H) + 'px;');
+  });
+
+  if (!notes.length && !data.groups.length) {
+    h += '<div class="emptyBoard"><div style="font-size:48px">📝</div>학생들이 QR코드로 들어와 포스트잇을 붙이면 여기에 나타나요.<button class="btn" onclick="showBigQr()">QR 크게 보기</button></div>';
+  }
+  if (merge) h += '<div class="banner">' + (merge.from ? '합칠 곳: 같은 뜻의 다른 포스트잇을 누르세요' : '먼저 합칠 포스트잇을 누르세요') + '<button onclick="endMerge()">그만</button></div>';
+  if (room.state === '열림') {
+    const url = studentUrl();
+    h += '<div class="qrmini" onclick="showBigQr()">' + (url ? qrSvg(url, 64) : '') + '<div>들어오는 QR<b>' + CODE + '</b>크게 보기</div></div>';
+  }
+  h += '<div class="count">포스트잇 <b>' + notes.length + '</b>장' + (st >= 2 ? ' · 묶음 <b>' + data.groups.length + '</b>개' : ' · 들어온 학생 <b>' + data.students + '</b>명') + '</div>';
+  c.innerHTML = h;
+  firstLoad = false;
+  if (st >= 3) heartFx();
+}
+
+/* 공감이 늘면 그 묶음에서 하트가 퐁퐁, 10개마다 축하 */
+let prevHearts = null;
+function heartFx() {
+  const now = {};
+  data.groups.forEach(function (g) { now[g.id] = g.hearts.length; });
+  if (prevHearts && prevHearts.code === CODE) {
+    data.groups.forEach(function (g) {
+      const before = prevHearts.h[g.id] || 0, after = now[g.id];
+      if (after <= before) return;
+      const el = document.querySelector('.grp[data-gid="' + g.id + '"] .hearts');
+      if (el) {
+        const r = el.getBoundingClientRect();
+        for (let i = 0; i < Math.min(after - before, 6); i++) {
+          const f = document.createElement('span');
+          f.className = 'floatHeart'; f.textContent = i % 3 === 2 ? '💖' : '💗';
+          f.style.left = (r.left + Math.random() * 30 - 10) + 'px'; f.style.top = (r.top - 6) + 'px';
+          f.style.fontSize = (18 + Math.random() * 12) + 'px'; f.style.setProperty('--dx', (Math.random() * 60 - 30) + 'px');
+          f.style.animationDelay = (i * 0.18) + 's';
+          $('fx').appendChild(f); setTimeout(function () { f.remove(); }, 2600);
+        }
+      }
+      if (Math.floor(after / 10) > Math.floor(before / 10)) cheer('💗 ' + g.name + '에 공감이 ' + Math.floor(after / 10) * 10 + '개 모였어요!');
+    });
+  }
+  prevHearts = { code: CODE, h: now };
+}
+function cheer(t) { const el = $('cheer'); el.textContent = t; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('show'); }, 3200); }
+
+/* 순위: 많이 모인 순(포스트잇 수 + 공감 수), 같으면 공감 많은 순 - 서버 rankGroups_와 같은 규칙 */
+function rankedGroups() {
+  const plus = plusOf(), notes = visibleNotes();
+  return data.groups.map(function (g, i) {
+    const inside = notes.filter(function (n) { return n.group === g.id; }).sort(function (a, b) { return (plus[b.id] || 0) - (plus[a.id] || 0); });
+    const size = inside.reduce(function (s, n) { return s + 1 + (plus[n.id] || 0); }, 0);
+    return { g: g, i: i, notes: inside, size: size, adds: data.adds.filter(function (a) { return a.group === g.id && !a.hidden; }) };
+  }).filter(function (x) { return x.notes.length; }).sort(function (a, b) {
+    return ((b.size + b.g.hearts.length) - (a.size + a.g.hearts.length)) || (b.g.hearts.length - a.g.hearts.length) || (a.i - b.i);
+  });
+}
+let shown = {};   /* 이미 뒤집어 보여 준 순위 (뒤집는 움직임은 한 번만) */
+function renderResult() {
+  const plus = plusOf(), notes = visibleNotes();
+  const ranked = rankedGroups(), N = ranked.length;
+  const open = Math.min(data.room.reveal, N);
+  if (open === 0) shown = {};
+  const maxScore = Math.max(1, Math.max.apply(null, ranked.map(function (x) { return x.size + x.g.hearts.length; }).concat([0])));
+  const chip = function (n) { const p = plus[n.id] || 0; return '<span class="' + (p ? 'cbig' : '') + '" style="--pc:var(--p-' + esc(n.color) + ');--ck:' + growK(p) + '">' + esc(n.text) + (p ? '<i>+' + p + '</i>' : '') + '</span>'; };
+  const medal = ['🥇', '🥈', '🥉'];
+  /* 놓는 차례: 2위, 1위, 3위, 4위… (가운데가 1위) */
+  const order = ranked.map(function (x, i) { return i; });
+  if (N >= 2) { order[0] = 1; order[1] = 0; }
+  let h = '<div class="result" id="result">', confetti = false;
+  order.forEach(function (i) {
+    const x = ranked[i], rank = i + 1, isOpen = rank > N - open;
+    const k = (0.82 + 0.5 * (x.size + x.g.hearts.length) / maxScore) * (rank === 1 ? 1.12 : 1);
+    if (!isOpen) { h += '<div class="rback" style="--k:' + k + '" onclick="revealNext()">' + rank + '위<span>눌러서 뒤집기</span></div>'; return; }
+    const fresh = !shown[rank]; shown[rank] = 1;
+    if (fresh && rank === 1) confetti = true;
+    h += '<div class="rcol' + (rank === 1 ? ' first' : '') + (fresh ? ' flip' : '') + '" style="--k:' + k + ';--gc:var(--g' + x.g.color + ')">' + (rank === 1 ? '<div class="crown">👑</div>' : '') +
+      '<div class="rank">' + (medal[i] || '') + ' ' + rank + '위</div><div class="rt">' + esc(x.g.name) + '</div>' +
+      '<div class="hearts">💗 ' + x.g.hearts.length + ' · 포스트잇 ' + x.size + '장</div><div class="chips">' + x.notes.map(chip).join('') + '</div>' +
+      (x.adds.length ? '<div class="radds">' + x.adds.map(function (a) { return '<div>💬 ' + esc(a.text) + '</div>'; }).join('') + '</div>' : '') + '</div>';
+  });
+  const ids = {}; data.groups.forEach(function (g) { ids[g.id] = 1; });
+  const loose = notes.filter(function (n) { return !ids[n.group]; });
+  if (loose.length && open >= N) h += '<div class="rcol" style="--gc:#c3c8d2;--k:.85"><div class="rank">묶지 않은 의견</div><div class="chips">' + loose.map(chip).join('') + '</div></div>';
+  if (!N && !loose.length) h += '<div class="emptyBoard">아직 포스트잇이 없어요.</div>';
+  $('canvas').innerHTML = h + '</div>';
+  if (confetti) throwConfetti();
+}
+function throwConfetti() {
+  const colors = ['#ffd866', '#e2508a', '#22a197', '#3b7ddd', '#ef7d12', '#7246c7'];
+  const W = innerWidth;
+  for (let i = 0; i < 70; i++) {
+    const c = document.createElement('span');
+    c.className = 'confetti';
+    c.style.left = Math.random() * W + 'px';
+    c.style.background = colors[i % colors.length];
+    c.style.setProperty('--t', (2.2 + Math.random() * 1.8) + 's');
+    c.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
+    c.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
+    c.style.animationDelay = Math.random() * 0.8 + 's';
+    $('fx').appendChild(c);
+    setTimeout(function () { c.remove(); }, 5000);
+  }
+  cheer('🎉 1위는 "' + rankedGroups()[0].g.name + '"!');
+}
+function revealNext() {
+  const N = rankedGroups().length;
+  data.room.reveal = Math.min(N, Math.min(data.room.reveal, N) + 1); render();
+  change('tSetRoom', [CODE, { reveal: data.room.reveal }]);
+}
+function revealAll() { data.room.reveal = 99; render(); change('tSetRoom', [CODE, { reveal: 99 }]); }
+function revealReset() { shown = {}; data.room.reveal = 0; render(); change('tSetRoom', [CODE, { reveal: 0 }]); }
+
+function renderBar() {
+  const r = data.room, st = r.stage, hid = data.notes.filter(function (n) { return n.hidden; }).length;
+  let h = '<button class="pill' + (r.names ? ' on' : '') + '" onclick="toggle(\'names\')">' + (r.names ? '이름 숨기기' : '이름 보이기') + '</button>';
+  if (st < 4) h += '<button class="pill' + (r.accept ? '' : ' on') + '" onclick="toggle(\'accept\')">' + (r.accept ? '포스트잇 받는 중' : '받기 멈춤 (다시 받기)') + '</button>';
+  if (st === 2 || st === 3) h += '<button class="pill" onclick="arrange()">줄 맞추기</button>';
+  if (st === 2) h += '<button class="pill" onclick="emptyGroup()">+ 빈 묶음</button><button class="pill" onclick="startMerge()">비슷한 의견 합치기</button>';
+  if (st === 3) h += '<button class="pill" onclick="cycleHearts()">공감 ' + (r.hearts > 0 ? r.hearts + '개까지' : '마음껏') + '</button>';
+  if (hid) h += '<button class="pill" onclick="showHidden()">숨긴 것 ' + hid + '장</button>';
+  h += '<span class="sp"></span>';
+  if (st === 1) h += '<button class="pill yel" onclick="setStage(2)">② 묶기로 넘어가기 →</button>';
+  if (st === 2) h += '<button class="pill' + (r.published ? ' on' : ' w') + '" onclick="toggle(\'published\')">' + (r.published ? '✓ 학생에게 묶음 공개 중' : '학생에게 묶음 공개') + '</button><button class="pill yel" onclick="setStage(3)">③ 생각 보태기로 →</button>';
+  if (st === 3) h += '<button class="pill yel" onclick="setStage(4)">④ 정리로 →</button>';
+  if (st === 4) {
+    const N = rankedGroups().length, open = Math.min(r.reveal, N);
+    h += '<button class="pill" onclick="setStage(2)">← 묶기로 돌아가기</button>';
+    h += open < N ? '<button class="pill yel" onclick="revealNext()">🎉 결과 발표 (다음 카드)</button><button class="pill w" onclick="revealAll()">한꺼번에 보기</button>'
+      : '<button class="pill" onclick="revealReset()">처음부터 다시 발표</button><button class="pill w" onclick="saveImage()">그림으로 저장</button><button class="pill w" onclick="exportSheet()">표로 저장</button>';
+  }
+  h += r.state === '열림' ? '<button class="pill" onclick="closeRoom()">방 닫기</button>' : '<button class="pill yel" onclick="reopenRoom()">방 다시 열기</button>';
+  $('bbar').innerHTML = h;
+}
+
+/* ---------- 방 설정 ---------- */
+function setStage(n) {
+  const r = data.room;
+  if (n === r.stage) return;
+  if (n >= 3 && r.stage < 3 && !confirm('생각 보태기부터는 학생들에게 묶음이 보이고, 새 포스트잇은 받지 않아요.\n(아래 [받기 멈춤]으로 다시 받을 수 있어요)\n넘어갈까요?')) return;
+  const before = r.stage;
+  r.stage = n;
+  if (n >= 3 && before < 3) { r.published = true; r.accept = false; }
+  if (n === 1 && before > 1) r.accept = true;
+  if (n === 4 && before !== 4) { r.reveal = 0; shown = {}; }
+  render();
+  change('tSetRoom', [CODE, { stage: n }]);
+}
+function toggle(key) {
+  data.room[key] = !data.room[key]; render();
+  const p = {}; p[key] = data.room[key];
+  change('tSetRoom', [CODE, p]);
+  if (key === 'published') toast(data.room.published ? '학생 화면에 묶음이 보여요' : '학생 화면에서 묶음을 감췄어요');
+}
+function cycleHearts() {
+  const order = [1, 2, 3, 0]; const r = data.room;
+  r.hearts = order[(order.indexOf(r.hearts) + 1) % order.length]; render();
+  change('tSetRoom', [CODE, { hearts: r.hearts }]);
+}
+function closeRoom() {
+  if (!confirm('방을 닫을까요? 학생들은 나가지고, 내용은 남아 있어요.\n(지난 방에서 다시 열 수 있어요)')) return;
+  data.room.state = '닫힘'; render();
+  change('tSetRoom', [CODE, { state: '닫힘' }], function () { toast('방을 닫았어요'); });
+}
+function reopenRoom() { data.room.state = '열림'; render(); change('tSetRoom', [CODE, { state: '열림' }]); }
+
+/* ---------- 묶음 ---------- */
+function newGid() { return 'G' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function nextColor() {
+  const used = {}; data.groups.forEach(function (g) { used[g.color] = (used[g.color] || 0) + 1; });
+  let best = 1; for (let i = 1; i <= 6; i++) if ((used[i] || 0) < (used[best] || 0)) best = i;
+  return best;
+}
+function makeGroup(noteIds, x, y, name) {
+  const g = { id: newGid(), name: name || '새 묶음', color: nextColor(), x: x, y: y, hearts: [] };
+  data.groups.push(g);
+  data.notes.forEach(function (n) { if (noteIds.indexOf(n.id) >= 0) n.group = g.id; });
+  render();
+  change('tNewGroup', [CODE, g.id, noteIds, x, y, g.color, g.name]);
+  setTimeout(function () { renameGroup(g.id); }, 120);
+}
+/* 의견이 하나뿐이어도 묶음으로: 이름은 그 포스트잇 글로 시작 */
+function soloGroup(id) {
+  const n = findNote(id); if (!n) return;
+  closeMenu();
+  const el = document.querySelector('.note[data-id="' + id + '"]'), c = canvasEl.getBoundingClientRect(), sz = sizes();
+  const r = el ? el.getBoundingClientRect() : null;
+  const x = n.x != null ? n.x : (r ? (r.left - c.left) / sz.W : 0.05), y = n.y != null ? n.y : (r ? (r.top - c.top) / sz.H : 0.05);
+  makeGroup([id], clamp(x, 0, 0.74), clamp(y, 0, 0.8), n.text.slice(0, 20));
+}
+function emptyGroup() {
+  const n = data.groups.length;
+  makeGroup([], Math.min(0.7, 0.03 + (n % 3) * 0.27), Math.min(0.6, 0.05 + Math.floor(n / 3) * 0.3));
+}
+function renameGroup(gid) {
+  const g = data.groups.filter(function (x) { return x.id === gid; })[0]; if (!g) return;
+  modal('<h3>묶음 이름</h3><input class="inp" id="gName" maxlength="20" value="' + esc(g.name === '새 묶음' ? '' : g.name) + '" placeholder="예: 복도 안전">' +
+    '<div class="row"><button class="btn ghost" onclick="closeModal()">그대로</button><button class="btn" id="gNameOk">정하기</button></div>');
+  const inp = $('gName'); inp.focus();
+  const ok = function () { const v = inp.value.trim(); closeModal(); if (!v || v === g.name) return; g.name = v; render(); change('tSetGroup', [CODE, gid, { name: v }]); };
+  $('gNameOk').onclick = ok;
+  inp.onkeydown = function (e) { if (e.key === 'Enter') ok(); if (e.key === 'Escape') closeModal(); };
+}
+function setGroupColor(gid, c) {
+  const g = data.groups.filter(function (x) { return x.id === gid; })[0]; if (!g) return;
+  g.color = c; closeMenu(); render(); change('tSetGroup', [CODE, gid, { color: c }]);
+}
+function ungroup(gid) {
+  const g = data.groups.filter(function (x) { return x.id === gid; })[0]; if (!g) return;
+  if (g.hearts.length && !confirm('이 묶음의 공감 ' + g.hearts.length + '개와 덧붙인 말도 함께 없어져요. 풀까요?')) return;
+  closeMenu();
+  let i = 0;
+  data.notes.forEach(function (n) { if (n.group === gid) { n.group = ''; n.x = Math.min(0.85, (g.x || 0.05) + (i % 2) * 0.12); n.y = Math.min(0.85, (g.y || 0.05) + Math.floor(i / 2) * 0.13); i++; } });
+  data.groups = data.groups.filter(function (x) { return x.id !== gid; });
+  render();
+  change('tDelGroup', [CODE, gid]);
+}
+
+/* 줄 맞추기: 묶음을 왼쪽 위부터 빈 곳 없이(가장 짧은 줄에) 놓고, 묶지 않은 포스트잇은 그 아래 */
+function arrange() {
+  const sz = sizes(), gap = 14;
+  const cols = Math.max(1, Math.floor((sz.W - gap) / (sz.gw + gap)));
+  const tops = []; for (let i = 0; i < cols; i++) tops.push(gap);
+  data.groups.forEach(function (g) {
+    const el = document.querySelector('.grp[data-gid="' + g.id + '"]');
+    const h = el ? el.offsetHeight : 160;
+    let c = 0; for (let i = 1; i < cols; i++) if (tops[i] < tops[c]) c = i;
+    g.x = (gap + c * (sz.gw + gap)) / sz.W; g.y = tops[c] / sz.H;
+    tops[c] += h + gap;
+    change('tSetGroup', [CODE, g.id, { x: g.x, y: g.y }]);
+  });
+  const ids = {}; data.groups.forEach(function (g) { ids[g.id] = 1; });
+  const loose = visibleNotes().filter(function (n) { return !ids[n.group]; });
+  const per = Math.max(1, Math.floor((sz.W - gap) / (sz.nw + gap)));
+  let y0 = data.groups.length ? Math.max.apply(null, tops) + 6 : gap;
+  loose.forEach(function (n, i) {
+    const el = document.querySelector('.note[data-id="' + n.id + '"]');
+    const rowH = (el ? el.offsetHeight : 70) + gap;
+    n.x = (gap + (i % per) * (sz.nw + gap)) / sz.W;
+    n.y = Math.min(0.9, (y0 + Math.floor(i / per) * Math.max(rowH, sz.nf * 5)) / sz.H);
+    change('tMoveNote', [CODE, n.id, '', n.x, n.y]);
+  });
+  render();
+}
+
+/* ---------- 포스트잇 ---------- */
+function findNote(id) { return data.notes.filter(function (n) { return n.id === id; })[0]; }
+function hideNote(id) {
+  const n = findNote(id); if (!n) return;
+  closeMenu(); n.hidden = true; render(); toast('숨겼어요. 아래 [숨긴 것]에서 다시 보일 수 있어요.');
+  change('tSetNote', [CODE, id, { hidden: true }]);
+}
+function unhideNote(id) {
+  const n = findNote(id); if (!n) return;
+  n.hidden = false; render(); showHidden();
+  change('tSetNote', [CODE, id, { hidden: false }]);
+}
+function takeOut(id) {
+  const n = findNote(id); if (!n) return;
+  const g = data.groups.filter(function (x) { return x.id === n.group; })[0];
+  closeMenu(); n.group = ''; n.x = Math.min(0.85, ((g && g.x) || 0) + 0.27); n.y = (g && g.y) || 0.05; render();
+  change('tMoveNote', [CODE, id, '', n.x, n.y]);
+}
+function startMerge(from) { closeMenu(); merge = { from: from || '' }; render(); }
+function endMerge() { merge = null; render(); }
+function doMerge(from, to) {
+  merge = null;
+  if (from === to) { render(); return; }
+  data.notes.forEach(function (n) { if (n.merged === from) n.merged = to; });
+  const n = findNote(from); n.merged = to; n.group = '';
+  render(); toast('합쳤어요 (+1)');
+  change('tSetNote', [CODE, from, { mergedInto: to }]);
+}
+function unmerge(id) {
+  closeMenu();
+  const kids = data.notes.filter(function (n) { return n.merged === id; });
+  const t = findNote(id);
+  kids.forEach(function (n, i) {
+    n.merged = ''; n.group = ''; n.x = Math.min(0.85, (t.x || 0.3) + 0.03 * (i + 1)); n.y = Math.min(0.85, (t.y || 0.3) + 0.05 * (i + 1));
+    change('tSetNote', [CODE, n.id, { mergedInto: '', x: n.x, y: n.y }]);
+  });
+  render();
+}
+function showHidden() {
+  const list = data.notes.filter(function (n) { return n.hidden; });
+  if (!list.length) { closeModal(); return; }
+  modal('<h3>숨긴 포스트잇</h3><div class="hidList">' + list.map(function (n) {
+    return '<div><span>' + esc(n.text) + ' <span class="muted" style="font-size:12px">' + n.num + ' ' + esc(n.nick) + '</span></span><button class="btn ghost" style="padding:7px 12px;font-size:13px" onclick="unhideNote(\'' + n.id + '\')">다시 보이기</button><button class="btn red" style="padding:7px 12px;font-size:13px" onclick="askDelete(\'' + n.id + '\')">지우기</button></div>';
+  }).join('') + '</div><div class="row"><button class="btn" onclick="closeModal()">닫기</button></div>');
+}
+function askDelete(id) {
+  const n = findNote(id); if (!n) return;
+  closeMenu();
+  modal('<h3>이 포스트잇을 지울까요?</h3><div style="background:var(--p-' + esc(n.color) + ');padding:9px 12px;border-radius:4px 4px 12px 4px;margin-bottom:12px">' + esc(n.text) + '</div>' +
+    '<p style="margin:0;line-height:1.6;color:#4a5470;font-size:14px">칠판·학생 화면·시트에서 <b>완전히 지워지고</b> 되돌릴 수 없어요.<br>나중에 다시 볼 수도 있다면 [숨기기]를 쓰세요.</p>' +
+    '<div class="row"><button class="btn ghost" onclick="closeModal()">그만두기</button><button class="btn" style="background:var(--red)" onclick="deleteNote(\'' + id + '\')">지우기</button></div>');
+}
+function deleteNote(id) {
+  const n = findNote(id); if (!n) { closeModal(); return; }
+  data.notes.forEach(function (k) { if (k.merged === id) { k.merged = ''; k.group = n.group; k.x = n.x; k.y = n.y; } });
+  data.notes = data.notes.filter(function (k) { return k.id !== id; });
+  closeModal(); render(); toast('지웠어요');
+  change('tDeleteNote', [CODE, id]);
+}
+function addMenu(id, x, y) {
+  const a = data.adds.filter(function (k) { return k.id === id; })[0]; if (!a) return;
+  menuAt(x, y, '<div class="mt">💬 ' + esc(a.text) + '<br>' + a.num + '번 ' + esc(a.nick) + '</div>' +
+    '<button onclick="hideAdd(\'' + id + '\')">숨기기</button><button class="red" onclick="deleteAdd(\'' + id + '\')">🗑 지우기 (완전히)</button>');
+}
+function hideAdd(id) {
+  const a = data.adds.filter(function (x) { return x.id === id; })[0]; if (!a) return;
+  closeMenu(); a.hidden = true; render(); change('tSetAdd', [CODE, id, true]);
+}
+function deleteAdd(id) {
+  const a = data.adds.filter(function (x) { return x.id === id; })[0]; if (!a) return;
+  if (!confirm('"' + a.text + '"\n이 덧붙인 말을 완전히 지울까요? 되돌릴 수 없어요.')) return;
+  closeMenu(); data.adds = data.adds.filter(function (x) { return x.id !== id; }); render(); change('tDeleteAdd', [CODE, id]);
+}
+
+/* ---------- 메뉴·창 ---------- */
+function closeMenu() { const m = document.querySelector('.menu'); if (m) m.remove(); }
+function menuAt(x, y, html) {
+  closeMenu();
+  const m = document.createElement('div'); m.className = 'menu'; m.innerHTML = html; document.body.appendChild(m);
+  const w = m.offsetWidth, h = m.offsetHeight;
+  m.style.left = Math.min(x, innerWidth - w - 8) + 'px'; m.style.top = Math.min(y, innerHeight - h - 8) + 'px';
+}
+document.addEventListener('pointerdown', function (e) { if (!e.target.closest('.menu') && !e.target.closest('.note') && !e.target.closest('.gh') && !e.target.closest('[data-add]')) closeMenu(); });
+function noteMenu(id, x, y) {
+  const n = findNote(id); if (!n) return;
+  const kids = data.notes.filter(function (k) { return k.merged === id; }).length;
+  let h = '<div class="mt">' + esc(n.text) + '<br>' + n.num + '번 ' + esc(n.nick) + '</div>';
+  if (n.group) h += '<button onclick="takeOut(\'' + id + '\')">묶음에서 빼기</button>';
+  else if (data.room.stage >= 2) h += '<button onclick="soloGroup(\'' + id + '\')">📁 이것만으로 묶음 만들기</button>';
+  h += '<button onclick="startMerge(\'' + id + '\')">비슷한 의견과 합치기</button>';
+  if (kids) h += '<button onclick="unmerge(\'' + id + '\')">합친 것 풀기 (' + kids + '장)</button>';
+  h += '<button onclick="hideNote(\'' + id + '\')">숨기기 <span class="muted" style="font-size:12px;font-weight:500">(나중에 다시 보이기)</span></button>';
+  h += '<button class="red" onclick="askDelete(\'' + id + '\')">🗑 지우기 <span style="font-size:12px;font-weight:500">(완전히)</span></button>';
+  menuAt(x, y, h);
+}
+function groupMenu(gid, x, y) {
+  const g = data.groups.filter(function (k) { return k.id === gid; })[0]; if (!g) return;
+  let dots = '';
+  for (let i = 1; i <= 6; i++) dots += '<i class="' + (i === g.color ? 'on' : '') + '" style="--c:var(--g' + i + ')" onclick="setGroupColor(\'' + gid + '\',' + i + ')"></i>';
+  menuAt(x, y, '<div class="mt">' + esc(g.name) + '</div><button onclick="closeMenu();renameGroup(\'' + gid + '\')">이름 바꾸기</button><div class="dots">' + dots + '</div>' +
+    '<button class="red" onclick="ungroup(\'' + gid + '\')">묶음 풀기</button>');
+}
+function modal(html) { closeModal(); const m = document.createElement('div'); m.className = 'modal'; m.id = 'modal'; m.innerHTML = '<div class="box">' + html + '</div>'; document.body.appendChild(m); }
+function closeModal() { const m = $('modal'); if (m) m.remove(); }
+
+function showBigQr() {
+  const url = studentUrl();
+  if (!url) { toast('웹앱 주소를 아직 몰라요. 시트 메뉴 📝 의견판 → 웹앱 주소 넣기를 해 주세요.'); return; }
+  $('qrQ').textContent = data ? data.room.question : '';
+  $('qrBox').innerHTML = qrSvg(url, Math.round(Math.min(innerWidth, innerHeight) * 0.55));
+  $('qrCode').textContent = CODE;
+  $('qrBig').classList.remove('hide');
+}
+function hideBigQr() { $('qrBig').classList.add('hide'); }
+
+/* =========================================================
+ * 끌어 놓기 (마우스·전자칠판 손가락 모두 pointer 이벤트)
+ * ========================================================= */
+const canvasEl = $('canvas');
+canvasEl.addEventListener('pointerdown', function (e) {
+  if (!data || data.room.stage === 4) return;
+  const add = e.target.closest('[data-add]');
+  if (add) { addMenu(add.getAttribute('data-add'), e.clientX + 8, e.clientY + 8); return; }
+  const noteEl = e.target.closest('.note');
+  const gh = e.target.closest('.gh');
+  if (!noteEl && !gh) return;
+  e.preventDefault();
+  drag = { kind: noteEl ? 'note' : 'group', id: noteEl ? noteEl.getAttribute('data-id') : gh.getAttribute('data-gh'),
+    el: noteEl || gh.parentNode, sx: e.clientX, sy: e.clientY, moved: false, pid: e.pointerId };
+  try { canvasEl.setPointerCapture(e.pointerId); } catch (err) {}
+});
+canvasEl.addEventListener('pointermove', function (e) {
+  if (!drag || e.pointerId !== drag.pid) return;
+  const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+  if (!drag.moved) {
+    if (Math.abs(dx) + Math.abs(dy) < 7) return;
+    drag.moved = true; closeMenu();
+    const r = drag.el.getBoundingClientRect();
+    drag.ox = drag.sx - r.left; drag.oy = drag.sy - r.top;
+    if (drag.kind === 'note') {
+      const g = drag.el.cloneNode(true); g.classList.add('dragGhost'); g.classList.remove('fresh');
+      g.style.width = r.width + 'px'; g.style.left = r.left + 'px'; g.style.top = r.top + 'px';
+      g.style.setProperty('--pc', getComputedStyle(drag.el).getPropertyValue('--pc'));
+      g.style.fontSize = getComputedStyle(drag.el).fontSize;
+      document.body.appendChild(g); drag.ghost = g; drag.el.style.visibility = 'hidden';
+    } else { drag.el.style.zIndex = 20; drag.el.style.boxShadow = '0 14px 28px rgba(0,0,0,.2)'; }
+  }
+  const x = e.clientX - drag.ox, y = e.clientY - drag.oy;
+  if (drag.kind === 'note') { drag.ghost.style.left = x + 'px'; drag.ghost.style.top = y + 'px'; markDrop(e.clientX, e.clientY); }
+  else { const c = canvasEl.getBoundingClientRect(); drag.el.style.left = (x - c.left) + 'px'; drag.el.style.top = (y - c.top) + 'px'; }
+});
+canvasEl.addEventListener('pointerup', endDrag);
+canvasEl.addEventListener('pointercancel', function () { if (drag) { cleanDrag(); render(); } });
+
+function dropTarget(x, y) {
+  const el = document.elementFromPoint(x, y);
+  if (!el || !canvasEl.contains(el)) return null;
+  const n = el.closest('.note');
+  if (n && n.getAttribute('data-id') !== drag.id) {
+    const g = n.closest('.grp');
+    return g ? { kind: 'group', gid: g.getAttribute('data-gid'), el: g } : { kind: 'note', id: n.getAttribute('data-id'), el: n };
+  }
+  const g = el.closest('.grp');
+  if (g) return { kind: 'group', gid: g.getAttribute('data-gid'), el: g };
+  return { kind: 'canvas' };
+}
+function markDrop(x, y) {
+  document.querySelectorAll('.drop').forEach(function (el) { el.classList.remove('drop'); });
+  let tip = $('hintTip');
+  const t = dropTarget(x, y), me = findNote(drag.id);
+  let text = '';
+  if (t && t.kind === 'note') { t.el.classList.add('drop'); text = data.room.stage === 1 ? '' : '놓으면 새 묶음이 생겨요'; if (data.room.stage === 1) t.el.classList.remove('drop'); }
+  if (t && t.kind === 'group' && (!me || me.group !== t.gid)) { t.el.classList.add('drop'); text = '놓으면 이 묶음에 들어가요'; }
+  if (!text) { if (tip) tip.remove(); return; }
+  if (!tip) { tip = document.createElement('div'); tip.id = 'hintTip'; tip.className = 'hintTip'; document.body.appendChild(tip); }
+  tip.textContent = text; tip.style.left = (x + 16) + 'px'; tip.style.top = (y - 44) + 'px';
+}
+function cleanDrag() {
+  if (drag && drag.ghost) drag.ghost.remove();
+  const tip = $('hintTip'); if (tip) tip.remove();
+  document.querySelectorAll('.drop').forEach(function (el) { el.classList.remove('drop'); });
+  drag = null;
+}
+function endDrag(e) {
+  if (!drag || e.pointerId !== drag.pid) return;
+  const d = drag;
+  if (!d.moved) {
+    cleanDrag();
+    if (d.kind === 'note') {
+      if (merge) { if (!merge.from) { merge.from = d.id; render(); } else doMerge(merge.from, d.id); return; }
+      noteMenu(d.id, e.clientX + 8, e.clientY + 8);
+    } else groupMenu(d.id, e.clientX + 8, e.clientY + 8);
+    return;
+  }
+  const c = canvasEl.getBoundingClientRect(), sz = sizes();
+  if (d.kind === 'group') {
+    const g = data.groups.filter(function (x) { return x.id === d.id; })[0];
+    const r = d.el.getBoundingClientRect();
+    g.x = clamp((r.left - c.left) / sz.W, 0, 0.95); g.y = clamp((r.top - c.top) / sz.H, 0, 0.92);
+    cleanDrag(); render();
+    change('tSetGroup', [CODE, g.id, { x: g.x, y: g.y }]);
+    return;
+  }
+  const t = dropTarget(e.clientX, e.clientY);
+  const gr = d.ghost.getBoundingClientRect();
+  const n = findNote(d.id);
+  cleanDrag();
+  if (!t || !n) { render(); return; }
+  if (t.kind === 'note' && data.room.stage >= 2) {
+    const other = findNote(t.id);
+    const ox = other.x != null ? other.x : (t.el.getBoundingClientRect().left - c.left) / sz.W;
+    const oy = other.y != null ? other.y : (t.el.getBoundingClientRect().top - c.top) / sz.H;
+    makeGroup([other.id, n.id], clamp(ox, 0, 0.74), clamp(oy, 0, 0.8));
+    return;
+  }
+  if (t.kind === 'group') {
+    if (n.group === t.gid) { render(); return; }
+    n.group = t.gid; render();
+    change('tMoveNote', [CODE, n.id, t.gid, null, null]);
+    return;
+  }
+  n.group = ''; n.x = clamp((gr.left - c.left) / sz.W, 0, 0.93); n.y = clamp((gr.top - c.top) / sz.H, 0, 0.9);
+  render();
+  change('tMoveNote', [CODE, n.id, '', n.x, n.y]);
+}
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+let resizeT = null;
+addEventListener('resize', function () { clearTimeout(resizeT); resizeT = setTimeout(function () { if (data && !drag) render(); }, 150); });
+
+/* =========================================================
+ * 저장
+ * ========================================================= */
+function exportSheet() {
+  toast('시트에 정리하는 중…');
+  call('tExport', [TOKEN, CODE], function (r) {
+    modal('<h3>표로 저장했어요</h3><p>의견판 시트의 <b>' + esc(r.name) + '</b> 탭에 묶음·공감·포스트잇·덧붙인 말을 정리했어요.</p>' +
+      '<div class="row"><button class="btn ghost" onclick="closeModal()">닫기</button><a class="btn" style="text-decoration:none" target="_blank" href="' + esc(r.url) + '">시트 열기</a></div>');
+  });
+}
+function saveImage() {
+  const el = $('result');
+  if (!el) return;
+  const go = function () {
+    toast('그림을 만드는 중…');
+    window.html2canvas(el, { backgroundColor: '#fbfbf7', scale: 2, height: el.scrollHeight, windowHeight: el.scrollHeight }).then(function (cv) {
+      const url = cv.toDataURL('image/png');
+      const name = '의견판_' + (data.room.label || '') + '_' + data.room.question.slice(0, 15).replace(/[\\\/:*?"<>|]/g, '') + '.png';
+      modal('<h3>그림으로 저장</h3><img src="' + url + '" style="width:100%;border-radius:10px;border:1px solid var(--line)">' +
+        '<p class="muted" style="font-size:13px">[내려받기]가 안 되면 그림을 마우스 오른쪽 단추로 눌러 "이미지를 다른 이름으로 저장"을 해 주세요.</p>' +
+        '<div class="row"><button class="btn ghost" onclick="closeModal()">닫기</button><a class="btn" style="text-decoration:none" download="' + esc(name) + '" href="' + url + '">내려받기</a></div>');
+    }).catch(function () { toast('그림을 만들지 못했어요. [표로 저장]을 써 주세요.'); });
+  };
+  if (window.html2canvas) { go(); return; }
+  const s = document.createElement('script');
+  s.src = 'https:' + '/' + '/cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+  s.onload = go; s.onerror = function () { toast('그림 도구를 불러오지 못했어요. [표로 저장]을 써 주세요.'); };
+  document.head.appendChild(s);
+}
+
+/* =========================================================
+ * 시작
+ * ========================================================= */
+(function start() {
+  if (!DEP) { view('login'); $('loginMsg').innerHTML = '주소가 다 들어오지 않았어요.<br>시트 메뉴 📝 의견판 → 선생님 화면 주소 보기 로 열어 주세요.'; ['pw', 'pw2', 'loginBtn'].forEach(function (id) { $(id).classList.add('hide'); }); return; }
+  TOKEN = recall(TOK_KEY);
+  if (!TOKEN) { showLogin(); return; }
+  const room = recall(ROOM_KEY);
+  if (room) { call('tHome', [TOKEN], function (h) { BASE = h.url || ''; home = h; enterRoom(room); }); }
+  else goHome();
+})();
+</script>
+</body>
+</html>
