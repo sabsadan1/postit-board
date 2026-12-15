@@ -246,6 +246,8 @@
           return j.data;
         });
     },
+    /* 학생 화면 앞부분 (끝이 /). 윈도우 프로그램에서는 이 부분이 깃허브 주소를 돌려준다 */
+    page: function () { return location.href.split('#')[0].split('?')[0].replace(/teacher\.html$/, ''); },
     msg: function (err) {
       const m = err && err.message ? err.message : String(err);
       if (m === 'OFFLINE') return '인터넷 연결을 확인해 주세요.';
@@ -472,7 +474,7 @@ function load(after) {
     if (after) after();
   }, function (msg) { if (code === CODE && !data) $('canvas').innerHTML = '<div class="emptyBoard">' + esc(msg) + '<button class="btn" onclick="goHome()">방 목록으로</button></div>'; });
 }
-function studentUrl() { return location.href.split('#')[0].split('?')[0].replace(/teacher\.html$/, '') + '?s=' + DEP + '&room=' + CODE; }
+function studentUrl() { return Engine.page() + '?s=' + DEP + '&room=' + CODE; }
 
 /* 크기: 칠판 크기에 맞춰 포스트잇·묶음 크기를 정함 */
 function sizes() {
